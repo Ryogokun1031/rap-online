@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MCラップバトル プロトタイプ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Oswald:wght@600;700&display=swap');
+
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #18182b 0%, #07070c 100%);
+      color: #f8fafc;
+      font-family: 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .font-display { font-family: 'Oswald', 'Noto Sans JP', sans-serif; }
+
+    /* 9:16 スマホ縦フレーム */
+    #app-frame {
+      width: 100vw;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 820px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0d0e1a;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    @media (min-width: 460px) {
+      #app-frame { height: 92vh; border-radius: 28px; }
+    }
+
+    /* マップ別背景テーマ */
+    #app-frame.map-club {
+      background: linear-gradient(180deg, #1b1033 0%, #0d0e1a 60%, #12091c 100%);
+    }
+    #app-frame.map-boombap {
+      background: linear-gradient(180deg, #241910 0%, #120e0b 60%, #1b130d 100%);
+    }
+    #app-frame.map-trap {
+      background: linear-gradient(180deg, #0b1c26 0%, #080d14 60%, #09171e 100%);
+    }
+
+    /* ビートパルス */
+    .beat-pulse { animation: beatBounce 0.22s ease-out; }
+    @keyframes beatBounce {
+      0% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* 観客シルエット */
+    .crowd-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      height: 54px;
+      padding: 0 6px;
+      overflow: hidden;
+    }
+    .fan {
+      position: relative;
+      width: 24px;
+      height: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+    .fan-head {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #475569;
+      margin-bottom: 1px;
+      z-index: 2;
+    }
+    .fan-body {
+      width: 20px;
+      height: 18px;
+      border-radius: 9px 9px 2px 2px;
+      background: #334155;
+      z-index: 1;
+    }
+    .fan-arm {
+      position: absolute;
+      width: 4px;
+      height: 14px;
+      border-radius: 3px;
+      background: #475569;
+      bottom: 14px;
+      transform-origin: bottom center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .fan-arm.left { left: 1px; transform: rotate(-28deg); }
+    .fan-arm.right { right: 1px; transform: rotate(28deg); }
+
+    .crowd-warm .fan-head, .crowd-warm .fan-body, .crowd-warm .fan-arm { background: #94a3b8; }
+    .crowd-hyped .fan-head, .crowd-hyped .fan-arm { background: #fbbf24; }
+    .crowd-hyped .fan-body { background: #f59e0b; }
+    .crowd-exploding .fan-head, .crowd-exploding .fan-arm { background: #fde047; }
+    .crowd-exploding .fan-body { background: #f43f5e; }
+    .crowd-booo .fan-head, .crowd-booo .fan-body, .crowd-booo .fan-arm { background: #64748b; }
+
+    .crowd-hyped .fan, .crowd-exploding .fan {
+      animation: fanJump 0.34s infinite alternate ease-in-out;
+    }
+    .crowd-hyped .fan-arm.left, .crowd-exploding .fan-arm.left { transform: rotate(-16deg) translateY(-8px); }
+    .crowd-hyped .fan-arm.right, .crowd-exploding .fan-arm.right { transform: rotate(16deg) translateY(-8px); }
+
+    @keyframes fanJump {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-9px); }
+    }
+
+    /* 選択肢ボタン */
+    .choice-btn {
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .choice-btn:active:not(:disabled) { transform: scale(0.95); }
+    .choice-btn:disabled { opacity: 0.5; }
+
+    /* スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ヒント用の母音ハイライト */
+    .rhyme-hint {
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(253, 224, 71, 0.7);
+      text-decoration: underline;
+      text-decoration-color: rgba(253, 224, 71, 0.6);
+      text-underline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-frame" class="map-club">
+
+    <!-- ==================== TITLE OVERLAY ==================== -->
+    <div id="title-screen" class="absolute inset-0 z-30 flex flex-col justify-between p-6 bg-slate-950/90 backdrop-blur-md">
+      <div class="pt-4 text-center">
+        <div class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-widest mb-3">
+          JAPANESE MC BATTLE
+        </div>
+        <h1 class="font-display text-5xl font-bold tracking-tight text-white drop-shadow-[0_4px_20px_rgba(251,191,36,0.35)]">
+          RHYME<br/><span class="text-amber-400">DROP</span>
+        </h1>
+        <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+          4拍目の <span class="text-amber-300 font-bold">DROP</span> で言葉を選べ。<br/>
+          韻だけでなく「前の文との繋がり」も採点！
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- マップ / ビート選択 -->
+        <div>
+          <div class="text-[11px] text-slate-400 font-bold tracking-wider mb-1.5">STAGE / BEAT</div>
+          <div class="grid grid-cols-3 gap-2" id="map-selector">
+            <button data-map="club" class="map-btn rounded-xl py-2.5 px-1 border-2 border-amber-400 bg-amber-400/15 text-white text-center">
+              <div class="text-xs font-black">CLUB</div>
+              <div class="text-[10px] text-amber-300">90 BPM</div>
+            </button>
+            <button data-map="boombap" class="map-btn rounded-xl py-2.5 px-1 border border-slate-700 bg-slate-900/70 text-slate-300 text-center">
+              <div class="text-xs font-black">BOOM BAP</div>
+              <div class="text-[10px] text-slate-400">86 BPM</div>
+            </button>
+            <button data-map="trap" class="map-btn rounded-xl py-2.5 px-1 border border-slate-700 bg-slate-900/70 text-slate-300 text-center">
+              <div class="text-xs font-black">TRAP</div>
+              <div class="text-[10px] text-slate-400">104 BPM</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 対戦モード切替 -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="mode-cpu" class="rounded-xl py-2 text-[11px] font-bold border-2 border-sky-400 bg-sky-400/15 text-sky-200">
+            vs CPU
+          </button>
+          <button id="mode-pvp" class="rounded-xl py-2 text-[11px] font-bold border border-slate-700 bg-slate-900/70 text-slate-400">
+            2P交代
+          </button>
+          <button id="mode-online" class="rounded-xl py-2 text-[11px] font-bold border border-slate-700 bg-slate-900/70 text-slate-400">
+            ルーム対戦
+          </button>
+        </div>
+
+        <!-- オンライン ルームパネル（ルーム対戦選択時のみ表示） -->
+        <div id="room-panel" class="hidden rounded-2xl bg-slate-900/90 border border-purple-400/40 p-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-create-room" class="py-2 rounded-xl bg-purple-500 text-white text-xs font-black active:scale-95">
+              部屋を作る
+            </button>
+            <button id="btn-join-room-toggle" class="py-2 rounded-xl bg-slate-800 border border-white/15 text-slate-200 text-xs font-bold active:scale-95">
+              部屋に入る
+            </button>
+          </div>
+          <div id="room-join-box" class="hidden flex gap-1.5">
+            <input id="input-room-code" type="text" maxlength="4" placeholder="コード(4桁)" class="flex-1 min-w-0 rounded-xl bg-slate-950 border border-white/20 px-3 py-1.5 text-center font-display text-lg tracking-widest text-white uppercase focus:outline-none focus:border-purple-400" />
+            <button id="btn-join-room" class="px-3 py-1.5 rounded-xl bg-purple-500 text-white text-xs font-black active:scale-95">
+              参加
+            </button>
+          </div>
+          <div id="room-status" class="text-[11px] text-center text-purple-200 font-bold min-h-[18px]">
+            部屋を作るか、コードを入力してね
+          </div>
+        </div>
+
+        <!-- ヒント設定 -->
+        <button id="btn-toggle-hint" class="w-full rounded-xl py-2 text-xs font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex items-center justify-center gap-2">
+          <span>ガイドヒント：</span><span id="hint-status-label" class="font-black">ON（おすすめ）</span>
+        </button>
+
+        <!-- スタートボタン -->
+        <button id="btn-start" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-display text-2xl font-bold tracking-wider shadow-[0_10px_30px_rgba(251,146,60,0.4)] active:scale-95 transition">
+          BATTLE START
+        </button>
+
+        <button id="btn-start-ot" class="w-full py-2.5 rounded-xl bg-slate-900 border border-rose-500/50 text-rose-300 text-xs font-bold active:scale-95 transition">
+          延長戦（ヒントなし・高速）を試す
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== HUD ==================== -->
+    <div class="flex items-center justify-between px-3 py-2.5 bg-slate-950/60 border-b border-white/10 z-10">
+      <button id="btn-back-title" class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-white/10 text-[11px] font-bold text-slate-300 active:scale-95">
+        ← TITLE
+      </button>
+      <div class="text-center">
+        <div id="turn-badge" class="text-xs font-black tracking-wider text-amber-300">1P TURN</div>
+        <div id="bar-badge" class="text-[10px] text-slate-400 font-bold">BAR 1 / 4</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="hint-pill" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HINT ON</span>
+        <span id="bpm-pill" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300">90</span>
+      </div>
+    </div>
+
+    <!-- ==================== LYRICS & STAGE ==================== -->
+    <div id="stage-area" class="flex-1 flex flex-col justify-between p-4 relative overflow-hidden">
+      <!-- 前のターン/小節の言葉 -->
+      <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-bold tracking-wider text-slate-400">PREVIOUS BAR</span>
+          <span id="speaker-pill" class="text-[10px] font-bold text-amber-300">READY</span>
+        </div>
+        <div id="prev-line" class="text-sm font-bold text-slate-200 min-h-[22px] leading-snug">
+          ビートに乗って4小節かませ！
+        </div>
+      </div>
+
+      <!-- 現在のセットアップ歌詞 -->
+      <div class="text-center my-auto py-2">
+        <div id="feedback-badge" class="inline-block min-h-[24px] px-3 py-0.5 rounded-full text-xs font-black tracking-wider text-amber-300 mb-2"></div>
+        <div id="setup-line" class="text-xl font-black text-white leading-snug drop-shadow min-h-[56px] flex items-center justify-center px-2">
+          ...
+        </div>
+        <div id="chosen-word-display" class="mt-2 inline-flex items-center justify-center min-w-[140px] min-h-[42px] px-4 py-1.5 rounded-xl border-2 border-dashed border-amber-400/60 bg-amber-400/10 text-amber-300 text-xl font-black tracking-wide">
+          ？？？
+        </div>
+      </div>
+
+      <!-- タイミングバー -->
+      <div id="beat-bar-container" class="mb-1">
+        <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1 px-0.5">
+          <span>BEAT</span>
+          <span id="drop-label" class="text-amber-300">DROP → 4拍目</span>
+        </div>
+        <div class="relative h-5 rounded-full bg-slate-900 border border-white/15 overflow-hidden">
+          <!-- JUST ゾーン（ヒントON時のみ表示） -->
+          <div id="just-zone" class="absolute top-0 bottom-0 bg-emerald-400/25 border-x border-emerald-400/60" style="left: 69%; width: 16%;"></div>
+          <!-- 拍の縦線（ヒントON時のみ表示） -->
+          <div id="guide-lines" class="absolute inset-0 pointer-events-none z-20">
+            <div class="absolute top-0 bottom-0 w-px bg-white/30" style="left: 25%;"></div>
+            <div class="absolute top-0 bottom-0 w-px bg-white/30" style="left: 50%;"></div>
+            <div class="absolute top-0 bottom-0 w-[3px] bg-amber-400 shadow-[0_0_8px_#fbbf24]" style="left: 75%;"></div>
+          </div>
+          <!-- 進行バー -->
+          <div id="beat-progress" class="relative z-10 h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4 CHOICES ==================== -->
+    <div id="choices-panel" class="grid grid-cols-2 gap-2.5 px-3 pb-3 z-10">
+      <button class="choice-btn rounded-2xl p-3 bg-slate-900/90 border border-white/15 text-left" data-idx="0">
+        <span class="block text-[10px] font-bold text-slate-500 mb-0.5">[Q]</span>
+        <span class="choice-text text-base font-black text-white">-</span>
+      </button>
+      <button class="choice-btn rounded-2xl p-3 bg-slate-900/90 border border-white/15 text-left" data-idx="1">
+        <span class="block text-[10px] font-bold text-slate-500 mb-0.5">[W]</span>
+        <span class="choice-text text-base font-black text-white">-</span>
+      </button>
+      <button class="choice-btn rounded-2xl p-3 bg-slate-900/90 border border-white/15 text-left" data-idx="2">
+        <span class="block text-[10px] font-bold text-slate-500 mb-0.5">[A]</span>
+        <span class="choice-text text-base font-black text-white">-</span>
+      </button>
+      <button class="choice-btn rounded-2xl p-3 bg-slate-900/90 border border-white/15 text-left" data-idx="3">
+        <span class="block text-[10px] font-bold text-slate-500 mb-0.5">[S]</span>
+        <span class="choice-text text-base font-black text-white">-</span>
+      </button>
+    </div>
+
+    <!-- ==================== CROWD ==================== -->
+    <div id="crowd-box" class="bg-slate-950/90 border-t border-white/10 pt-1.5 pb-2">
+      <div class="flex items-center justify-between px-4 mb-1">
+        <span class="text-[10px] font-bold tracking-wider text-slate-400">AUDIENCE</span>
+        <span id="crowd-label" class="text-[11px] font-black tracking-widest text-slate-300">WARM</span>
+      </div>
+      <div id="crowd-wrap" class="crowd-wrap crowd-warm"></div>
+    </div>
+
+    <!-- ==================== RESULT OVERLAY ==================== -->
+    <div id="result-screen" class="hidden absolute inset-0 z-40 flex flex-col bg-slate-950/95 backdrop-blur-md p-5 overflow-y-auto no-scrollbar">
+      <div class="text-center pt-2 pb-4 border-b border-white/10">
+        <div id="result-winner-tag" class="text-xs font-bold tracking-widest text-amber-300 mb-1">RESULT</div>
+        <h2 id="result-winner" class="font-display text-4xl font-bold text-white">YOU WIN!</h2>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div class="rounded-2xl bg-slate-900 border border-sky-400/30 p-3">
+            <div class="text-[10px] font-bold text-sky-300">1P</div>
+            <div id="result-p1-score" class="font-display text-3xl font-bold text-white">0</div>
+            <div class="text-[10px] text-slate-400">PTS</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-rose-400/30 p-3">
+            <div id="result-p2-label" class="text-[10px] font-bold text-rose-300">CPU</div>
+            <div id="result-p2-score" class="font-display text-3xl font-bold text-white">0</div>
+            <div class="text-[10px] text-slate-400">PTS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="space-y-2.5 my-4">
+        <button id="btn-overtime" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-sm shadow-lg active:scale-95">
+          延長戦へ突入！（ヒントなし・高速）
+        </button>
+        <button id="btn-toggle-details" class="w-full py-2.5 rounded-xl bg-slate-800 border border-white/15 text-slate-200 font-bold text-xs active:scale-95">
+          詳細・講評を見る ▼
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-rematch" class="py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-sm active:scale-95">
+            もう一戦
+          </button>
+          <button id="btn-result-title" class="py-3 rounded-xl bg-slate-900 border border-white/15 text-slate-200 font-bold text-sm active:scale-95">
+            ← タイトル
+          </button>
+        </div>
+      </div>
+
+      <!-- 詳細・講評パネル -->
+      <div id="result-details" class="hidden space-y-3 pb-4"></div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 0. オンライン同期（ルームコード対戦用）初期化
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let roomUnsub = null;
+
+    async function initOnline() {
+      if (typeof __firebase_config === 'undefined') return null;
+      try {
+        if (!db) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+        }
+        if (!currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+        }
+        return currentUser;
+      } catch (e) {
+        console.error("Online init error:", e);
+        return null;
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    // =========================================================================
+    // 1. マップ（ビート）設定
+    // =========================================================================
+    const MAPS = {
+      club: { name: "CLUB", bpm: 90, css: "map-club", kick: [1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0], snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], hat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1] },
+      boombap: { name: "BOOM BAP", bpm: 86, css: "map-boombap", kick: [1,0,0,1, 0,0,0,0, 1,0,1,0, 0,0,0,0], snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], hat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0] },
+      trap: { name: "TRAP", bpm: 104, css: "map-trap", kick: [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0], snare: [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], hat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] }
+    };
+
+    // =========================================================================
+    // 2. 1小節目（10種からランダム4択）と分岐ルートプール
+    // =========================================================================
+    const ALL_BAR1_CHOICES = [
+      { text: "冷蔵庫", routeKey: "冷蔵庫", reading: "れいぞうこ", role: "PUNCHLINE", score: 85, crowdTag: "OHHH", note: "生活感ある強い比喩で掴みバッチリ！" },
+      { text: "伝説", routeKey: "伝説", reading: "でんせつ", role: "HARD_RHYME", score: 88, crowdTag: "OHHH", note: "王道ワード。後の「e-e-u」韻に繋げやすい。" },
+      { text: "宇宙船", routeKey: "宇宙船", reading: "うちゅうせん", role: "HARD_RHYME", score: 87, crowdTag: "SICK", note: "スケール大。「u-u-e-n」の固い韻に発展。" },
+      { text: "コンビニ", routeKey: "コンビニ", reading: "こんびに", role: "PUNCHLINE", score: 83, crowdTag: "OHHH", note: "身近なワードで観客に刺さりやすい。" },
+      { text: "ラーメン", routeKey: "ラーメン", reading: "らーめん", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "語尾の響き「a-e-n」が超踏みやすい。" },
+      { text: "ゲーセン", routeKey: "ゲーセン", reading: "げーせん", role: "PUNCHLINE", score: 85, crowdTag: "SICK", note: "バトルと相性抜群のゲーム比喩。" },
+      { text: "スマホ", routeKey: "スマホ", reading: "すまほ", role: "PUNCHLINE", score: 84, crowdTag: "OHHH", note: "現代っぽさ全開。充電・画面系の比喩に強い。" },
+      { text: "新幹線", routeKey: "新幹線", reading: "しんかんせん", role: "HARD_RHYME", score: 88, crowdTag: "SICK", note: "スピード感抜群。「i-n-a-n-e-n」の超固い韻へ。" },
+      { text: "カラオケ", routeKey: "カラオケ", reading: "からおけ", role: "PUNCHLINE", score: 83, crowdTag: "OHHH", note: "歌・マイクの文脈でバトルと相性良し。" },
+      { text: "サウナ", routeKey: "サウナ", reading: "さうな", role: "PUNCHLINE", score: 85, crowdTag: "OHHH", note: "熱さ・ととのう比喩が観客にウケやすい。" }
+    ];
+
+    const BRANCH_ROUTES = {
+      "冷蔵庫": [
+        {
+          setup_line: "中身の熱が冷めた",
+          choices: [
+            { text: "冷凍庫", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: れいぞうこ × れいとうこ (e-i-o-u-o 完全一致)" },
+            { text: "敬老も", role: "HARD_RHYME", score: 89, crowdTag: "OHHH", note: "○ 韻◎: れいぞうこ × けいろうも (e-i-o-u-o)" },
+            { text: "警報音", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 韻◎: れいぞうこ × けいほうおん" },
+            { text: "製造所", role: "HARD_RHYME", score: 74, crowdTag: "HMM", note: "△ 韻は固いが意味の繋がりが薄い (ぞうこ × ぞうしょ)" },
+            { text: "賞味期限", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ パンチライン: 冷蔵庫からの関連アンサーが鋭い", nextBar: {
+              setup_line: "俺に勝とうなんてまさに",
+              choices: [
+                { text: "勝機なし", role: "HARD_RHYME", score: 94, crowdTag: "OHHH", note: "○ 韻＋意味◎: しょうみ × しょうき (o-u-i)" },
+                { text: "正気じゃねえ", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: しょうみきげん × しょうきじゃねえ" },
+                { text: "葬儀場", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが文脈がズレている" },
+                { text: "氷点下", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 関連はあるが前の韻を踏めていない" }
+              ]
+            }},
+            { text: "製氷皿", role: "WEAK", score: 54, crowdTag: "HMM", note: "△ 関連はあるが、韻が少し甘い" },
+            { text: "電子レンジ", role: "MISS", score: 15, crowdTag: "BOOO", note: "× 韻も踏めておらず、流れもチグハグ" }
+          ]
+        },
+        {
+          setup_line: "もうとっくに過ぎた",
+          choices: [
+            { text: "賞味期限", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 完璧なアンサー！観客爆沸き" },
+            { text: "氷点下", role: "PUNCHLINE", score: 91, crowdTag: "OHHH", note: "○ 冷え切ったスキルへの鋭い比喩" },
+            { text: "冷蔵室", role: "WEAK", score: 58, crowdTag: "HMM", note: "△ 少し弱い。もう一捻り欲しい" },
+            { text: "映像も", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが文脈が繋がらない" },
+            { text: "野菜室", role: "MISS", score: 25, crowdTag: "BOOO", note: "× パンチ不足" }
+          ]
+        },
+        {
+          setup_line: "俺のラップで会場を",
+          choices: [
+            { text: "凍らせる", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 締めの決め台詞としてカッコいい！" },
+            { text: "解凍する", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 冷蔵庫の比喩を綺麗に回収" },
+            { text: "閉めて帰れ", role: "PUNCHLINE", score: 92, crowdTag: "OHHH", note: "○ 相手を追い払う強いオチ" },
+            { text: "おやすみ", role: "RUSH", score: 22, crowdTag: "BOOO", note: "× オチで優しすぎて空回り" }
+          ]
+        }
+      ],
+      "伝説": [
+        {
+          setup_line: "お前のラップはただの",
+          choices: [
+            { text: "前節", role: "HARD_RHYME", score: 92, crowdTag: "OHHH", note: "◎ 韻: でんせつ × ぜんせつ (e-n-e-u)" },
+            { text: "演説", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: 退屈な話というディス" },
+            { text: "建設", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は合っているが意味が繋がらない" },
+            { text: "偽物だ", role: "PUNCHLINE", score: 86, crowdTag: "OHHH", note: "○ 意味は強いが韻は甘め" },
+            { text: "みかん", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
+          ]
+        },
+        {
+          setup_line: "俺の言葉には宿る",
+          choices: [
+            { text: "情熱", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻: でんせつ × じょうねつ" },
+            { text: "強烈", role: "HARD_RHYME", score: 91, crowdTag: "OHHH", note: "○ 韻と勢いがバッチリ" },
+            { text: "連結", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は近いが文脈が不自然" },
+            { text: "魂が", role: "PUNCHLINE", score: 88, crowdTag: "OHHH", note: "○ 王道で熱い" },
+            { text: "カーテン", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "今夜この場で下す",
+          choices: [
+            { text: "決着を", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 堂々とした締めのオチ！" },
+            { text: "建設を", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 無理やり韻に寄せている" },
+            { text: "全滅だ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋決め台詞の最強combo" },
+            { text: "また今度", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 締めで逃げてしまっている" }
+          ]
+        }
+      ],
+      "宇宙船": [
+        {
+          setup_line: "地球じゃ狭すぎ俺の",
+          choices: [
+            { text: "空中戦", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: うちゅうせん × くうちゅうせん" },
+            { text: "急上昇", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ スケール感が最高" },
+            { text: "注文書", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 響きは近いが意味が謎" },
+            { text: "駐車場", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 韻は少し掠るがスケールダウン" },
+            { text: "おにぎり", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
+          ]
+        },
+        {
+          setup_line: "お前のレベルはただの",
+          choices: [
+            { text: "無重力", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 軽すぎて響かないという上手いディス", nextBar: {
+              setup_line: "お前のフロウじゃ俺には",
+              choices: [
+                { text: "通じない", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: むじゅうりょく × つうじない (u-u)" },
+                { text: "宇宙規模", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 宇宙船の文脈と響きがバッチリ" },
+                { text: "重症だ", role: "HARD_RHYME", score: 88, crowdTag: "OHHH", note: "○ 韻: じゅうりょく × じゅうしょう" },
+                { text: "バナナ", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+              ]
+            }},
+            { text: "宇宙塵", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 宇宙船の文脈で最強の返し" },
+            { text: "中級者", role: "HARD_RHYME", score: 85, crowdTag: "OHHH", note: "○ 韻も近いし意味も通る" },
+            { text: "抽選券", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は合っているが繋がらない" },
+            { text: "バナナ", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "光速でぶっちぎる",
+          choices: [
+            { text: "銀河系", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 宇宙規模の決め台詞！" },
+            { text: "流星群", role: "HARD_RHYME", score: 92, crowdTag: "OHHH", note: "○ 映像が浮かぶカッコいい締め" },
+            { text: "通信線", role: "HARD_RHYME", score: 69, crowdTag: "HMM", note: "△ 韻は固いがオチとして意味が弱い" },
+            { text: "じゃあね", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× オチとして弱すぎる" }
+          ]
+        }
+      ],
+      "コンビニ": [
+        {
+          setup_line: "24時間ずっと",
+          choices: [
+            { text: "レジ待ち", role: "WEAK", score: 76, crowdTag: "OHHH", note: "○ 部分韻＋関連◎: こんびに × れじまち (iの音で軽く踏みつつ文脈◎)" },
+            { text: "商品に", role: "HARD_RHYME", score: 92, crowdTag: "SICK", note: "◎ 韻＋意味◎: こんびに × しょうひんに" },
+            { text: "ゾンビに", role: "HARD_RHYME", score: 72, crowdTag: "HMM", note: "△ 韻は固いが急にホラーで繋がりにくい" },
+            { text: "品切れだ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ ネタもスキルも品切れという強烈ディス", nextBar: {
+              setup_line: "お前のラップはもうすぐ",
+              choices: [
+                { text: "命切れだ", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: しなぎれだ × いのちぎれだ" },
+                { text: "気力ゼロ", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 部分韻＋文脈◎" },
+                { text: "一等地", role: "WEAK", score: 54, crowdTag: "HMM", note: "△ 関連はあるが前の韻を踏めていない" },
+                { text: "鉛筆", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+              ]
+            }},
+            { text: "鉛筆", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "俺のライムはいつでも",
+          choices: [
+            { text: "本気に", role: "HARD_RHYME", score: 93, crowdTag: "OHHH", note: "◎ 韻: こんびに × ほんきに" },
+            { text: "一等地", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ コンビニの立地と格の違いを掛けた神ライン" },
+            { text: "おにぎり", role: "WEAK", score: 56, crowdTag: "HMM", note: "△ 部分韻(i)はあるが少し弱い" },
+            { text: "ゴミ箱", role: "MISS", score: 18, crowdTag: "BOOO", note: "× 脈絡がズレている" }
+          ]
+        },
+        {
+          setup_line: "今すぐお前はここで",
+          choices: [
+            { text: "お会計", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ コンビニで綺麗に締めるオチ！" },
+            { text: "閉店だ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 24時間営業を終わらせる強い締め" },
+            { text: "コンビに", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は同じだが意味が通らない" },
+            { text: "また来てね", role: "RUSH", score: 24, crowdTag: "BOOO", note: "× バトルの締めで優しすぎ" }
+          ]
+        }
+      ],
+      "ラーメン": [
+        {
+          setup_line: "お前のフロウはまるで",
+          choices: [
+            { text: "のびた麺", role: "PUNCHLINE", score: 92, crowdTag: "SICK", note: "◎ 部分韻(e-n)＋意味◎: コシがないフロウを的確にディス", nextBar: {
+              setup_line: "ここで俺からトドメの",
+              choices: [
+                { text: "お見舞いだ", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻＋意味◎: のびためん × おみまいだ (o-i-a)" },
+                { text: "ゴミ発言", role: "HARD_RHYME", score: 91, crowdTag: "OHHH", note: "○ 韻: のびためん × ごみはつげん" },
+                { text: "完全系", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 勢いはあるが前の韻と繋がっていない" },
+                { text: "傘", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
+              ]
+            }},
+            { text: "画面", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻(a-e-n)は近いが文脈が繋がらない" },
+            { text: "仮面", role: "HARD_RHYME", score: 84, crowdTag: "OHHH", note: "○ 韻: らーめん × かめん (a-e-n)" },
+            { text: "湯切りミス", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ キレがないという鋭い比喩", nextBar: {
+              setup_line: "俺のフロウならすぐに",
+              choices: [
+                { text: "見切りつく", role: "HARD_RHYME", score: 97, crowdTag: "SICK", note: "◎ 韻＋意味◎: ゆぎりみす × みきりつく (u-i-i-i-u 完全一致！)" },
+                { text: "不意に効く", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: ゆぎりみす × ふいにきく (u-i-i-i-u)" },
+                { text: "切りにく", role: "HARD_RHYME", score: 72, crowdTag: "HMM", note: "△ 韻は合っているが文脈が少し不自然" },
+                { text: "超濃いめ", role: "WEAK", score: 50, crowdTag: "HMM", note: "△ 意味は繋がるが、前の「湯切りミス」の韻を踏めていない" }
+              ]
+            }},
+            { text: "タンス", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "スープが命、俺のは",
+          choices: [
+            { text: "超濃いめ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ キャラも言葉も濃厚で強い！" },
+            { text: "完全系", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 勢いと響きがGood" },
+            { text: "カーテン", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 語尾(e-n)だけ合ってて意味が崩壊" },
+            { text: "割り箸", role: "WEAK", score: 50, crowdTag: "HMM", note: "△ 関連はあるが弱い" },
+            { text: "傘", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "全部飲み干して今夜",
+          choices: [
+            { text: "完食だ", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 相手を丸ごと喰らい尽くす最強のオチ！" },
+            { text: "ごちそうさま", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 余裕の勝利を示す決め台詞" },
+            { text: "断念", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は合ってるが自分で諦めてしまっている" },
+            { text: "じゃあね", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 締めで空回り" }
+          ]
+        }
+      ],
+      "ゲーセン": [
+        {
+          setup_line: "コイン入れてもすぐ",
+          choices: [
+            { text: "ゲームオーバー", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 王道かつ超わかりやすいパンチライン！", nextBar: {
+              setup_line: "俺の実力見せてやる",
+              choices: [
+                { text: "全部クリア", role: "PUNCHLINE", score: 94, crowdTag: "OHHH", note: "○ ゲーセンの文脈で綺麗な返し" },
+                { text: "制覇するぜ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: げーむ × せいは (e-u/e-i)" },
+                { text: "名言", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 韻はゲーセン寄りだが直前ワードとズレ" },
+                { text: "タマネギ", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
+              ]
+            }},
+            { text: "連敗中", role: "PUNCHLINE", score: 92, crowdTag: "OHHH", note: "○ ゲーセンの文脈でバッチリ刺さる" },
+            { text: "停電", role: "HARD_RHYME", score: 74, crowdTag: "HMM", note: "△ 韻(e-i-e-n)は固いが少し強引" },
+            { text: "体験", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は合っているが繋がりが弱い" },
+            { text: "ほうれん草", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "俺のスキルはまさに",
+          choices: [
+            { text: "ハイスコア", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 圧倒的な実力差をアピール！" },
+            { text: "名言", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 韻: げーせん × めいげん (e-i-e-n)" },
+            { text: "両替機", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 関連はあるが迫力不足" },
+            { text: "タマネギ", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "お前のランクは一生",
+          choices: [
+            { text: "最底辺", role: "HARD_RHYME", score: 98, crowdTag: "SICK", note: "◎ 韻: げーせん × ていへん (e-i-e-n)＋超強烈ディス" },
+            { text: "平然", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は合っているが意味が繋がっていない" },
+            { text: "チュートリアル", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ まだ初心者扱いする強烈なオチ" },
+            { text: "おつかれ", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 決め台詞の場面で雑に締めてしまい弱い" }
+          ]
+        }
+      ],
+      "スマホ": [
+        {
+          setup_line: "もう電池切れ寸前の",
+          choices: [
+            { text: "画面割れ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ スマホのボロボロ感をうまく表現" },
+            { text: "砂場", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は近いが、電池切れと全く繋がっていない" },
+            { text: "裏側", role: "HARD_RHYME", score: 84, crowdTag: "OHHH", note: "○ 韻: すまほ × うらがわ (母音近い)" },
+            { text: "機内モード", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 観客との電波が切れてる強烈な比喩", nextBar: {
+              setup_line: "お前の声は聞こえねえ",
+              choices: [
+                { text: "時代遅れ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: きない × じだい (i-a-i)" },
+                { text: "圏外だろ", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 機内モードからの綺麗な回収" },
+                { text: "未来ゼロ", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻＋意味◎: きない × みらい" },
+                { text: "大根", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+              ]
+            }},
+            { text: "キャベツ", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "俺の通知は鳴り止まねえ",
+          choices: [
+            { text: "圏外だろ", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 誰にも届いてないというディス" },
+            { text: "熊の巣", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 無理やり寄せただけで意味が崩壊" },
+            { text: "マナーモード", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 相手が静かすぎるのを皮肉った良ライン" },
+            { text: "大根", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
+          ]
+        },
+        {
+          setup_line: "今夜お前をそのまま",
+          choices: [
+            { text: "強制終了", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 締めの決め台詞として最高！" },
+            { text: "初期化完了", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 最初からやり直せという強烈オチ" },
+            { text: "砂嵐", role: "HARD_RHYME", score: 72, crowdTag: "HMM", note: "△ 語感は近いが、意味の繋がりが薄い" },
+            { text: "おはよう", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× オチで挨拶は空回り" }
+          ]
+        }
+      ],
+      "新幹線": [
+        {
+          setup_line: "スピード感ゼロのお前と",
+          choices: [
+            { text: "人間性", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻＋意味◎: スピードだけでなく人間性もディスる" },
+            { text: "敏感線", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は固いが意味が繋がらない" },
+            { text: "各駅停車", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 新幹線との対比が完璧なパンチライン" },
+            { text: "みそ汁", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 韻も意味もズレ" }
+          ]
+        },
+        {
+          setup_line: "東京から大阪まで響く",
+          choices: [
+            { text: "震撼させ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: 会場を揺らす流れにドンピシャ" },
+            { text: "林間学校", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 韻は掠るが意味が繋がらない" },
+            { text: "のぞみ通り", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 新幹線の名前を掛けた神ライン" },
+            { text: "傘立て", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
+          ]
+        },
+        {
+          setup_line: "このまま一気に置いていく",
+          choices: [
+            { text: "終電逃せ", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 相手を完全に置いていく強いオチ" },
+            { text: "診断書", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが、流れと噛み合わない" },
+            { text: "定刻通り", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 余裕の勝利を示すクールなオチ" },
+            { text: "こんにちは", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 締めの場面で挨拶はNG" }
+          ]
+        }
+      ],
+      "カラオケ": [
+        {
+          setup_line: "音程もリズムもズレた",
+          choices: [
+            { text: "喉カラカラ", role: "PUNCHLINE", score: 92, crowdTag: "OHHH", note: "○ カラオケ×声が出ないという綺麗な回収" },
+            { text: "腹踊り", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 響きは近いが意味がズレている" },
+            { text: "採点不能", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 圧倒的パンチライン！観客爆沸き" },
+            { text: "鉛筆", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
+          ]
+        },
+        {
+          setup_line: "マイク握ってもただの",
+          choices: [
+            { text: "延長なし", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 時間切れ＆即終了のダブルミーニング" },
+            { text: "からあげ", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが意味が全く繋がらない" },
+            { text: "エコー頼み", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 音響に頼ってるディス" },
+            { text: "冷蔵庫", role: "MISS", score: 15, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
+          ]
+        },
+        {
+          setup_line: "最後は会場まるごと",
+          choices: [
+            { text: "大合唱だ", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 観客を巻き込む最高のオチ！" },
+            { text: "強制退室", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 相手を追い出す強烈な締め" },
+            { text: "ばらまけ", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 響きは近いが意味不明" },
+            { text: "また明日", role: "RUSH", score: 22, crowdTag: "BOOO", note: "× バトルの締めで優しすぎ" }
+          ]
+        }
+      ],
+      "サウナ": [
+        {
+          setup_line: "俺のライムで熱気MAX",
+          choices: [
+            { text: "すぐととのう", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ サウナからの完璧な返し！" },
+            { text: "マグマ", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 韻: さうな × まぐま (a-u-a)＋熱さもバッチリ" },
+            { text: "悪魔", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は固いが少し意味が繋がりにくい" },
+            { text: "えんぴつ", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 韻も意味もズレ" }
+          ]
+        },
+        {
+          setup_line: "お前のラップはぬるすぎる",
+          choices: [
+            { text: "外気浴行き", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 外で冷やしてこいという上手い比喩" },
+            { text: "ダルマ", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 韻は近いが文脈が完全に謎" },
+            { text: "ロウリュ一発", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ サウナ用語を活かした熱いパンチライン" },
+            { text: "時計", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
+          ]
+        },
+        {
+          setup_line: "汗だくのままここで",
+          choices: [
+            { text: "完全昇天", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ ととのう×KOのダブルミーニングで最高！" },
+            { text: "水風呂ダイブ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 勢いよく決まる締めのライン" },
+            { text: "カルマ", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は固いが少し意味が浮いている" },
+            { text: "バイバイ", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× オチで雑に締めてしまい空回り" }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. 状態管理 & DOM参照
+    // =========================================================================
+    let state = {
+      mapKey: "club",
+      vsMode: "cpu", // "cpu" | "pvp" | "online"
+      roomCode: null,
+      myRole: null, // "p1" | "p2" (online時)
+      hintOn: true,
+      isOvertime: false,
+      running: false,
+      turn: "p1", // "p1" | "p2"
+      barIndex: 0, // 0..3
+      bpm: 90,
+      beatMs: 666,
+      barMs: 2666,
+      barStartTime: 0,
+      answeredThisBar: false,
+      activeRouteKey: null,
+      nextBarOverride: null,
+      currentBarData: null,
+      currentChoices: [],
+      p1Logs: [],
+      p2Logs: [],
+      p1Score: 0,
+      p2Score: 0,
+      timers: []
+    };
+
+    let rafId = null;
+    let audioCtx = null;
+
+    const elFrame = document.getElementById("app-frame");
+    const elTitle = document.getElementById("title-screen");
+    const elResult = document.getElementById("result-screen");
+    const elTurnBadge = document.getElementById("turn-badge");
+    const elBarBadge = document.getElementById("bar-badge");
+    const elHintPill = document.getElementById("hint-pill");
+    const elBpmPill = document.getElementById("bpm-pill");
+    const elPrevLine = document.getElementById("prev-line");
+    const elSpeakerPill = document.getElementById("speaker-pill");
+    const elSetupLine = document.getElementById("setup-line");
+    const elChosenWord = document.getElementById("chosen-word-display");
+    const elFeedback = document.getElementById("feedback-badge");
+    const elBeatBarContainer = document.getElementById("beat-bar-container");
+    const elProgress = document.getElementById("beat-progress");
+    const elGuideLines = document.getElementById("guide-lines");
+    const elJustZone = document.getElementById("just-zone");
+    const elDropLabel = document.getElementById("drop-label");
+    const elCrowdWrap = document.getElementById("crowd-wrap");
+    const elCrowdLabel = document.getElementById("crowd-label");
+    const choiceBtns = Array.from(document.querySelectorAll(".choice-btn"));
+
+    // =========================================================================
+    // 4. ヘルパー関数 & 観客生成
+    // =========================================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickFourChoices(pool) {
+      if (pool.length <= 4) return shuffle(pool);
+      // 強い韻・パンチラインが偏って毎回同じにならないよう、強枠と通常枠を混ぜてランダム4択にする
+      const strong = shuffle(pool.filter(c => c.score >= 85));
+      const others = shuffle(pool.filter(c => c.score < 85));
+      const selected = [];
+      const strongCount = Math.min(strong.length, Math.random() < 0.5 ? 1 : 2);
+      for (let i = 0; i < strongCount; i++) selected.push(strong[i]);
+      for (let i = 0; i < others.length && selected.length < 4; i++) selected.push(others[i]);
+      for (let i = strongCount; i < strong.length && selected.length < 4; i++) selected.push(strong[i]);
+      return shuffle(selected);
+    }
+
+    function clearAllTimers() {
+      state.timers.forEach(id => clearTimeout(id));
+      state.timers = [];
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+    }
+
+    function addTimer(fn, ms) {
+      const id = setTimeout(fn, ms);
+      state.timers.push(id);
+      return id;
+    }
+
+    function initCrowd() {
+      elCrowdWrap.innerHTML = "";
+      for (let i = 0; i < 12; i++) {
+        const fan = document.createElement("div");
+        fan.className = "fan";
+        fan.style.animationDelay = `${(i % 4) * 0.08}s`;
+        fan.innerHTML = `
+          <div class="fan-arm left"></div>
+          <div class="fan-arm right"></div>
+          <div class="fan-head"></div>
+          <div class="fan-body"></div>
+        `;
+        elCrowdWrap.appendChild(fan);
+      }
+    }
+
+    function setCrowdMood(tag) {
+      elCrowdWrap.classList.remove("crowd-warm", "crowd-hyped", "crowd-exploding", "crowd-booo");
+      if (tag === "SICK") {
+        elCrowdWrap.classList.add("crowd-exploding");
+        elCrowdLabel.textContent = "EXPLODING!!";
+        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-yellow-300";
+      } else if (tag === "OHHH") {
+        elCrowdWrap.classList.add("crowd-hyped");
+        elCrowdLabel.textContent = "HYPED!";
+        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-amber-300";
+      } else if (tag === "BOOO") {
+        elCrowdWrap.classList.add("crowd-booo");
+        elCrowdLabel.textContent = "COLD...";
+        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-slate-400";
+      } else {
+        elCrowdWrap.classList.add("crowd-warm");
+        elCrowdLabel.textContent = "WARM";
+        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-slate-300";
+      }
+    }
+
+    function updateHintVisuals() {
+      const show = state.hintOn && !state.isOvertime;
+      // 延長戦ではバー自体を非表示にして耳と感覚だけで勝負させる
+      elBeatBarContainer.style.display = state.isOvertime ? "none" : "block";
+      elGuideLines.style.display = show ? "block" : "none";
+      elJustZone.style.display = show ? "block" : "none";
+      elDropLabel.textContent = show ? "DROP → 4拍目" : "EAR ONLY";
+      elHintPill.textContent = show ? "HINT ON" : "HINT OFF";
+      elHintPill.className = show
+        ? "px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+        : "px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+    }
+
+    // =========================================================================
+    // 5. Web Audio ビート合成 & TTS読み上げ
+    // =========================================================================
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playKick(time) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.setValueAtTime(140, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+      gain.gain.setValueAtTime(0.6, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(time); osc.stop(time + 0.19);
+    }
+
+    function playSnare(time) {
+      const bufferSize = audioCtx.sampleRate * 0.12;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass"; filter.frequency.value = 900;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.38, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      noise.start(time); noise.stop(time + 0.13);
+    }
+
+    function playHat(time) {
+      const bufferSize = audioCtx.sampleRate * 0.04;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass"; filter.frequency.value = 6000;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.14, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      noise.start(time); noise.stop(time + 0.045);
+    }
+
+    function playAirhorn() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25].forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      });
+    }
+
+    function scheduleBarDrums() {
+      ensureAudio();
+      if (!audioCtx) return;
+      const fire = () => {
+        const map = MAPS[state.mapKey];
+        const stepSec = (60 / state.bpm) / 4;
+        const now = audioCtx.currentTime + 0.02;
+        for (let i = 0; i < 16; i++) {
+          const t = now + i * stepSec;
+          if (map.kick[i]) playKick(t);
+          if (map.snare[i]) playSnare(t);
+          if (map.hat[i]) playHat(t);
+        }
+      };
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().then(fire).catch(() => {});
+      } else {
+        fire();
+      }
+    }
+
+    function speakLine(text, rateBoost = 1.0) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      u.rate = Math.min(1.65, (state.bpm / 84) * 1.15 * rateBoost);
+      u.pitch = state.turn === "p1" ? 1.0 : 0.86;
+      u.volume = 0.9;
+      speechSynthesis.speak(u);
+    }
+
+    // =========================================================================
+    // 6. ゲーム進行
+    // =========================================================================
+    function startBattle(overtime = false) {
+      clearAllTimers();
+      ensureAudio();
+      state.isOvertime = overtime;
+      state.running = true;
+      state.turn = "p1";
+      state.barIndex = 0;
+      state.activeRouteKey = null;
+      state.nextBarOverride = null;
+      state.p1Logs = [];
+      state.p2Logs = [];
+      state.p1Score = 0;
+      state.p2Score = 0;
+
+      const map = MAPS[state.mapKey];
+      state.bpm = overtime ? Math.min(114, map.bpm + 12) : map.bpm;
+      state.beatMs = 60000 / state.bpm;
+      state.barMs = state.beatMs * 4;
+
+      elBpmPill.textContent = state.bpm;
+      elTitle.classList.add("hidden");
+      elResult.classList.add("hidden");
+      document.getElementById("result-details").classList.add("hidden");
+      updateHintVisuals();
+      setCrowdMood("WARM");
+
+      elPrevLine.textContent = overtime ? "延長戦！ガイドなし＆高速ビート！" : "ビートに乗って4小節かませ！";
+      elSpeakerPill.textContent = "START";
+      runBar();
+    }
+
+    function prepareBarData() {
+      if (state.nextBarOverride) {
+        const custom = state.nextBarOverride;
+        state.nextBarOverride = null;
+        return {
+          setup_line: custom.setup_line,
+          choices: pickFourChoices(custom.choices)
+        };
+      }
+      if (state.barIndex === 0) {
+        return {
+          setup_line: "お前のスタイルはまるで",
+          choices: pickFourChoices(ALL_BAR1_CHOICES)
+        };
+      }
+      const route = BRANCH_ROUTES[state.activeRouteKey] || BRANCH_ROUTES["冷蔵庫"];
+      const step = route[Math.min(state.barIndex - 1, route.length - 1)];
+      return {
+        setup_line: step.setup_line,
+        choices: pickFourChoices(step.choices)
+      };
+    }
+
+    function renderBarUI(barData, isRemoteWait) {
+      const turnText = state.vsMode === "online"
+        ? (state.turn === state.myRole ? "YOUR TURN" : "OPPONENT TURN")
+        : (state.turn === "p1" ? "1P TURN" : (state.vsMode === "cpu" ? "CPU TURN" : "2P TURN"));
+      elTurnBadge.textContent = turnText;
+      elTurnBadge.className = state.turn === "p1" ? "text-xs font-black tracking-wider text-sky-300" : "text-xs font-black tracking-wider text-rose-300";
+      elBarBadge.textContent = `BAR ${state.barIndex + 1} / 4`;
+
+      elSetupLine.textContent = barData.setup_line;
+      elChosenWord.textContent = "？？？";
+      elChosenWord.className = "mt-2 inline-flex items-center justify-center min-w-[140px] min-h-[42px] px-4 py-1.5 rounded-xl border-2 border-dashed border-amber-400/60 bg-amber-400/10 text-amber-300 text-xl font-black tracking-wide";
+      elFeedback.textContent = "";
+
+      choiceBtns.forEach((btn, i) => {
+        const c = barData.choices[i];
+        btn.querySelector(".choice-text").textContent = c ? c.text : "-";
+        btn.disabled = isRemoteWait || !c;
+        btn.className = "choice-btn rounded-2xl p-3 bg-slate-900/90 border border-white/15 text-left";
+      });
+    }
+
+    function animateProgress() {
+      if (!state.running) return;
+      const elapsed = performance.now() - state.barStartTime;
+      const pct = Math.max(0, Math.min(100, (elapsed / state.barMs) * 100));
+      elProgress.style.width = `${pct}%`;
+      if (elapsed < state.barMs) {
+        rafId = requestAnimationFrame(animateProgress);
+      }
+    }
+
+    function runBar() {
+      if (!state.running) return;
+      const isCpuTurn = state.turn === "p2" && state.vsMode === "cpu";
+      const isOpponentOnline = state.vsMode === "online" && state.turn !== state.myRole;
+      state.answeredThisBar = false;
+      state.currentBarData = prepareBarData();
+      state.currentChoices = state.currentBarData.choices;
+      state.barStartTime = performance.now();
+
+      renderBarUI(state.currentBarData, isCpuTurn || isOpponentOnline);
+      scheduleBarDrums();
+      speakLine(state.currentBarData.setup_line, 1.0);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(animateProgress);
+
+      // オンライン対戦で自分のターンの場合、ルームへ現在の小節情報を同期
+      if (state.vsMode === "online" && state.turn === state.myRole && db && currentUser && state.roomCode) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+        updateDoc(ref, {
+          turn: state.turn,
+          barIndex: state.barIndex,
+          lastEvent: { type: "bar_start", setup: state.currentBarData.setup_line, choices: state.currentChoices.map(c => c.text), ts: Date.now() }
+        }).catch(() => {});
+      }
+
+      // CPUの自動選択（4拍目 DROP 付近）
+      if (isCpuTurn) {
+        addTimer(() => {
+          if (!state.running || state.answeredThisBar) return;
+          const sorted = state.currentChoices.slice().sort((a, b) => b.score - a.score);
+          const pick = Math.random() < 0.72 ? sorted[0] : (sorted[1] || sorted[0]);
+          const idx = state.currentChoices.indexOf(pick);
+          handleChoice(idx >= 0 ? idx : 0, true);
+        }, state.beatMs * 3.0);
+      }
+
+      // 4拍目の猶予終了後、未回答なら MISS
+      addTimer(() => {
+        if (!state.running) return;
+        if (!state.answeredThisBar && !isOpponentOnline) {
+          registerNoAnswer();
+        }
+      }, state.barMs - 110);
+
+      // 次の小節へ（4拍目がしっかり終わってから進む）
+      addTimer(() => {
+        if (!state.running) return;
+        nextBarOrTurn();
+      }, state.barMs + 140);
+    }
+
+    function judgeTiming(ratio) {
+      // DROP = 0.75 (4拍目)
+      const diff = Math.abs(ratio - 0.75);
+      if (diff <= 0.085) return { label: "JUST!", mult: 1.15 };
+      if (diff <= 0.16) return { label: "GOOD", mult: 0.85 };
+      if (diff <= 0.27) return { label: ratio < 0.75 ? "EARLY" : "LATE", mult: 0.55 };
+      return { label: "OFF BEAT", mult: 0.3 };
+    }
+
+    function handleChoice(idx, isCpu = false) {
+      if (!state.running || state.answeredThisBar) return;
+      const choice = state.currentChoices[idx];
+      if (!choice) return;
+
+      state.answeredThisBar = true;
+      const ratio = (performance.now() - state.barStartTime) / state.barMs;
+      const timing = isCpu ? { label: "GOOD", mult: 0.92 } : judgeTiming(ratio);
+      const pts = Math.round(choice.score * timing.mult);
+
+      if (state.barIndex === 0 && choice.routeKey) {
+        state.activeRouteKey = choice.routeKey;
+      }
+      if (choice.nextBar) {
+        state.nextBarOverride = choice.nextBar;
+      }
+
+      // UI更新（選択後はシンプルに見せる）
+      choiceBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === idx) {
+          btn.className = "choice-btn rounded-2xl p-3 bg-amber-400/20 border-2 border-amber-400 text-left";
+        }
+      });
+
+      elChosenWord.textContent = choice.text;
+      elChosenWord.className = "mt-2 inline-flex items-center justify-center min-w-[140px] min-h-[42px] px-4 py-1.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-white text-xl font-black tracking-wide beat-pulse";
+      elFeedback.textContent = timing.label;
+
+      setCrowdMood(choice.crowdTag);
+      if (choice.crowdTag === "SICK" && !isCpu) playAirhorn();
+      speakLine(choice.text, 1.05);
+
+      const entry = {
+        bar: state.barIndex + 1,
+        setup: state.currentBarData.setup_line,
+        word: choice.text,
+        timing: timing.label,
+        baseScore: choice.score,
+        pts,
+        note: choice.note || ""
+      };
+      if (state.turn === "p1") {
+        state.p1Logs.push(entry);
+        state.p1Score += pts;
+      } else {
+        state.p2Logs.push(entry);
+        state.p2Score += pts;
+      }
+
+      // オンライン対戦で自分のターンの場合、選択結果を相手へ送信
+      if (state.vsMode === "online" && state.turn === state.myRole && db && currentUser && state.roomCode) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+        updateDoc(ref, {
+          p1Score: state.p1Score,
+          p2Score: state.p2Score,
+          lastEvent: { type: "choice", entry, crowdTag: choice.crowdTag, ts: Date.now() }
+        }).catch(() => {});
+      }
+    }
+
+    function registerNoAnswer() {
+      state.answeredThisBar = true;
+      elChosenWord.textContent = "NO ANSWER";
+      elFeedback.textContent = "MISS";
+      setCrowdMood("BOOO");
+      choiceBtns.forEach(btn => { btn.disabled = true; });
+      const entry = {
+        bar: state.barIndex + 1,
+        setup: state.currentBarData.setup_line,
+        word: "（無言）",
+        timing: "MISS",
+        baseScore: 0,
+        pts: 0,
+        note: "× 4拍目のDROPに間に合いませんでした"
+      };
+      if (state.turn === "p1") state.p1Logs.push(entry);
+      else state.p2Logs.push(entry);
+    }
+
+    function nextBarOrTurn() {
+      if (state.currentBarData) {
+        const logs = state.turn === "p1" ? state.p1Logs : state.p2Logs;
+        const last = logs[logs.length - 1];
+        if (last) {
+          elPrevLine.textContent = `${last.setup} 「${last.word}」`;
+          elSpeakerPill.textContent = state.turn === "p1" ? "1P" : (state.vsMode === "cpu" ? "CPU" : "2P");
+        }
+      }
+      if (state.barIndex < 3) {
+        state.barIndex++;
+        runBar();
+      } else if (state.turn === "p1") {
+        state.turn = "p2";
+        state.barIndex = 0;
+        state.activeRouteKey = null;
+        state.nextBarOverride = null;
+        runBar();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      state.running = false;
+      clearAllTimers();
+      elResult.classList.remove("hidden");
+
+      const p2Label = state.vsMode === "cpu" ? "CPU" : "2P";
+      document.getElementById("result-p2-label").textContent = p2Label;
+      document.getElementById("result-p1-score").textContent = state.p1Score;
+      document.getElementById("result-p2-score").textContent = state.p2Score;
+
+      const diff = state.p1Score - state.p2Score;
+      const elWinner = document.getElementById("result-winner");
+      const elOtBtn = document.getElementById("btn-overtime");
+      if (Math.abs(diff) <= 55) {
+        elWinner.textContent = "DRAW!";
+        elOtBtn.classList.remove("hidden");
+      } else if (diff > 0) {
+        elWinner.textContent = "1P WIN!";
+        elOtBtn.classList.add("hidden");
+      } else {
+        elWinner.textContent = `${p2Label} WIN!`;
+        elOtBtn.classList.add("hidden");
+      }
+
+      const detailsBox = document.getElementById("result-details");
+      const renderLogs = (title, logs, color) => `
+        <div class="space-y-2">
+          <div class="text-xs font-black ${color}">${title} のバース講評</div>
+          ${logs.map(l => `
+            <div class="rounded-xl bg-slate-900 border border-white/10 p-2.5 text-xs">
+              <div class="flex justify-between font-bold text-white mb-1">
+                <span>BAR ${l.bar}: ${l.setup} <span class="text-amber-300">「${l.word}」</span></span>
+                <span>${l.pts}pt</span>
+              </div>
+              <div class="text-[11px] text-slate-300">タイミング: <span class="font-bold text-white">${l.timing}</span> / ${l.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      detailsBox.innerHTML = renderLogs("1P", state.p1Logs, "text-sky-300") + renderLogs(p2Label, state.p2Logs, "text-rose-300");
+    }
+
+    // =========================================================================
+    // 7. イベントリスナー
+    // =========================================================================
+    document.querySelectorAll(".map-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mapKey = btn.dataset.map;
+        elFrame.className = MAPS[state.mapKey].css;
+        document.querySelectorAll(".map-btn").forEach(b => {
+          const active = b.dataset.map === state.mapKey;
+          b.className = active
+            ? "map-btn rounded-xl py-2.5 px-1 border-2 border-amber-400 bg-amber-400/15 text-white text-center"
+            : "map-btn rounded-xl py-2.5 px-1 border border-slate-700 bg-slate-900/70 text-slate-300 text-center";
+        });
+      });
+    });
+
+    const setModeUI = (mode) => {
+      state.vsMode = mode;
+      const styles = {
+        cpu: "rounded-xl py-2 text-[11px] font-bold border-2 border-sky-400 bg-sky-400/15 text-sky-200",
+        pvp: "rounded-xl py-2 text-[11px] font-bold border-2 border-rose-400 bg-rose-400/15 text-rose-200",
+        online: "rounded-xl py-2 text-[11px] font-bold border-2 border-purple-400 bg-purple-400/15 text-purple-200",
+        off: "rounded-xl py-2 text-[11px] font-bold border border-slate-700 bg-slate-900/70 text-slate-400"
+      };
+      document.getElementById("mode-cpu").className = mode === "cpu" ? styles.cpu : styles.off;
+      document.getElementById("mode-pvp").className = mode === "pvp" ? styles.pvp : styles.off;
+      document.getElementById("mode-online").className = mode === "online" ? styles.online : styles.off;
+      document.getElementById("room-panel").classList.toggle("hidden", mode !== "online");
+    };
+
+    document.getElementById("mode-cpu").addEventListener("click", () => setModeUI("cpu"));
+    document.getElementById("mode-pvp").addEventListener("click", () => setModeUI("pvp"));
+    document.getElementById("mode-online").addEventListener("click", () => setModeUI("online"));
+
+    // ルーム作成・参加ロジック
+    const elRoomStatus = document.getElementById("room-status");
+    const elRoomJoinBox = document.getElementById("room-join-box");
+
+    function listenRoom(code) {
+      if (roomUnsub) roomUnsub();
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      roomUnsub = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (state.myRole === "p1" && data.p2Id && !state.running && elTitle.classList.contains("hidden") === false) {
+          elRoomStatus.textContent = `相手が合流！バトル開始！`;
+          startBattle(false);
+        }
+        if (state.running && state.vsMode === "online" && data.lastEvent) {
+          const ev = data.lastEvent;
+          if (ev.type === "choice" && state.turn !== state.myRole && !state.answeredThisBar) {
+            state.answeredThisBar = true;
+            elChosenWord.textContent = ev.entry.word;
+            elFeedback.textContent = ev.entry.timing;
+            setCrowdMood(ev.crowdTag || "OHHH");
+            speakLine(ev.entry.word, 1.05);
+            if (state.turn === "p1") { state.p1Logs.push(ev.entry); state.p1Score = data.p1Score || state.p1Score; }
+            else { state.p2Logs.push(ev.entry); state.p2Score = data.p2Score || state.p2Score; }
+          }
+        }
+      }, (err) => console.error("Room snapshot error:", err));
+    }
+
+    document.getElementById("btn-create-room").addEventListener("click", async () => {
+      elRoomStatus.textContent = "部屋を作成中...";
+      const user = await initOnline();
+      if (!user) { elRoomStatus.textContent = "通信エラー：オンライン接続できません"; return; }
+      const code = generateRoomCode();
+      state.roomCode = code;
+      state.myRole = "p1";
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      await setDoc(ref, {
+        code, p1Id: user.uid, p2Id: null, mapKey: state.mapKey, status: "waiting",
+        p1Score: 0, p2Score: 0, turn: "p1", barIndex: 0, createdAt: Date.now()
+      });
+      elRoomJoinBox.classList.add("hidden");
+      elRoomStatus.innerHTML = `コード: <span class="text-amber-300 font-display text-base tracking-widest">${code}</span> （相手の参加待ち...）`;
+      listenRoom(code);
+    });
+
+    document.getElementById("btn-join-room-toggle").addEventListener("click", () => {
+      elRoomJoinBox.classList.toggle("hidden");
+    });
+
+    document.getElementById("btn-join-room").addEventListener("click", async () => {
+      const code = document.getElementById("input-room-code").value.trim().toUpperCase();
+      if (code.length !== 4) { elRoomStatus.textContent = "4桁のコードを入力してください"; return; }
+      elRoomStatus.textContent = "部屋に参加中...";
+      const user = await initOnline();
+      if (!user) { elRoomStatus.textContent = "通信エラー：オンライン接続できません"; return; }
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) { elRoomStatus.textContent = "そのコードの部屋が見つかりません"; return; }
+      const data = snap.data();
+      state.roomCode = code;
+      state.myRole = "p2";
+      if (data.mapKey && MAPS[data.mapKey]) {
+        state.mapKey = data.mapKey;
+        elFrame.className = MAPS[state.mapKey].css;
+      }
+      await updateDoc(ref, { p2Id: user.uid, status: "playing" });
+      listenRoom(code);
+      elRoomStatus.textContent = `ルーム ${code} に合流！開始！`;
+      startBattle(false);
+    });
+
+    document.getElementById("btn-toggle-hint").addEventListener("click", () => {
+      state.hintOn = !state.hintOn;
+      document.getElementById("hint-status-label").textContent = state.hintOn ? "ON（おすすめ）" : "OFF（耳と感覚だけ）";
+    });
+
+    document.getElementById("btn-start").addEventListener("click", () => startBattle(false));
+    document.getElementById("btn-start-ot").addEventListener("click", () => startBattle(true));
+    document.getElementById("btn-overtime").addEventListener("click", () => startBattle(true));
+    document.getElementById("btn-rematch").addEventListener("click", () => startBattle(false));
+
+    const goTitle = () => {
+      state.running = false;
+      clearAllTimers();
+      elResult.classList.add("hidden");
+      elTitle.classList.remove("hidden");
+    };
+    document.getElementById("btn-back-title").addEventListener("click", goTitle);
+    document.getElementById("btn-result-title").addEventListener("click", goTitle);
+
+    document.getElementById("btn-toggle-details").addEventListener("click", () => {
+      const box = document.getElementById("result-details");
+      const open = box.classList.toggle("hidden");
+      document.getElementById("btn-toggle-details").textContent = open ? "詳細・講評を見る ▼" : "詳細・講評を閉じる ▲";
+    });
+
+    choiceBtns.forEach(btn => {
+      btn.addEventListener("click", () => handleChoice(Number(btn.dataset.idx), false));
+    });
+
+    window.addEventListener("keydown", e => {
+      if (!state.running) return;
+      const map = { q: 0, w: 1, a: 2, s: 3 };
+      const idx = map[e.key.toLowerCase()];
+      if (idx !== undefined) handleChoice(idx, false);
+    });
+
+    initCrowd();
+    updateHintVisuals();
+  </script>
+</body>
+</html>
