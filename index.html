@@ -2,33 +2,43 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MCラップバトル プロトタイプ</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MCラップバトル RHYME DROP</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Oswald:wght@600;700&display=swap');
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      --font-display: "Oswald", "Arial Narrow", "Impact", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    }
 
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
       background: radial-gradient(circle at top, #18182b 0%, #07070c 100%);
       color: #f8fafc;
-      font-family: 'Noto Sans JP', sans-serif;
+      font-family: var(--font-sans);
+      overflow: hidden;
+    }
+    body {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; background: transparent; border: 0; padding: 0; }
 
-    .font-display { font-family: 'Oswald', 'Noto Sans JP', sans-serif; }
+    .font-display { font-family: var(--font-display); }
 
     /* 9:16 スマホ縦フレーム */
     #app-frame {
       width: 100vw;
       max-width: 420px;
       height: 100vh;
+      height: 100dvh;
       max-height: 820px;
       position: relative;
       display: flex;
@@ -36,106 +46,54 @@
       overflow: hidden;
       background: #0d0e1a;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      padding-top: env(safe-area-inset-top, 0px);
     }
     @media (min-width: 460px) {
       #app-frame { height: 92vh; border-radius: 28px; }
     }
 
     /* マップ別背景テーマ */
-    #app-frame.map-club {
-      background: linear-gradient(180deg, #1b1033 0%, #0d0e1a 60%, #12091c 100%);
-    }
-    #app-frame.map-boombap {
-      background: linear-gradient(180deg, #241910 0%, #120e0b 60%, #1b130d 100%);
-    }
-    #app-frame.map-trap {
-      background: linear-gradient(180deg, #0b1c26 0%, #080d14 60%, #09171e 100%);
-    }
+    #app-frame.map-club { background: linear-gradient(180deg, #1b1033 0%, #0d0e1a 60%, #12091c 100%); }
+    #app-frame.map-boombap { background: linear-gradient(180deg, #241910 0%, #120e0b 60%, #1b130d 100%); }
+    #app-frame.map-trap { background: linear-gradient(180deg, #0b1c26 0%, #080d14 60%, #09171e 100%); }
 
     /* ビートパルス */
     .beat-pulse { animation: beatBounce 0.22s ease-out; }
-    @keyframes beatBounce {
-      0% { transform: scale(1.03); }
-      100% { transform: scale(1); }
-    }
+    @keyframes beatBounce { 0% { transform: scale(1.03); } 100% { transform: scale(1); } }
 
     /* 観客シルエット */
-    .crowd-wrap {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-around;
-      height: 54px;
-      padding: 0 6px;
-      overflow: hidden;
-    }
-    .fan {
-      position: relative;
-      width: 24px;
-      height: 36px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      transition: transform 0.16s ease, filter 0.2s ease;
-    }
-    .fan-head {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #475569;
-      margin-bottom: 1px;
-      z-index: 2;
-    }
-    .fan-body {
-      width: 20px;
-      height: 18px;
-      border-radius: 9px 9px 2px 2px;
-      background: #334155;
-      z-index: 1;
-    }
-    .fan-arm {
-      position: absolute;
-      width: 4px;
-      height: 14px;
-      border-radius: 3px;
-      background: #475569;
-      bottom: 14px;
-      transform-origin: bottom center;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
+    .crowd-wrap { display: flex; align-items: flex-end; justify-content: space-around; height: 54px; padding: 0 6px; overflow: hidden; }
+    .fan { position: relative; width: 24px; height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: transform 0.16s ease, filter 0.2s ease; }
+    .fan-head { width: 12px; height: 12px; border-radius: 50%; background: #475569; margin-bottom: 1px; z-index: 2; }
+    .fan-body { width: 20px; height: 18px; border-radius: 9px 9px 2px 2px; background: #334155; z-index: 1; }
+    .fan-arm { position: absolute; width: 4px; height: 14px; border-radius: 3px; background: #475569; bottom: 14px; transform-origin: bottom center; transition: transform 0.15s ease, background 0.2s ease; }
     .fan-arm.left { left: 1px; transform: rotate(-28deg); }
     .fan-arm.right { right: 1px; transform: rotate(28deg); }
 
     .crowd-warm .fan-head, .crowd-warm .fan-body, .crowd-warm .fan-arm { background: #94a3b8; }
+    .crowd-mild .fan-head, .crowd-mild .fan-arm { background: #bae6fd; }
+    .crowd-mild .fan-body { background: #38bdf8; }
     .crowd-hyped .fan-head, .crowd-hyped .fan-arm { background: #fbbf24; }
     .crowd-hyped .fan-body { background: #f59e0b; }
     .crowd-exploding .fan-head, .crowd-exploding .fan-arm { background: #fde047; }
     .crowd-exploding .fan-body { background: #f43f5e; }
     .crowd-booo .fan-head, .crowd-booo .fan-body, .crowd-booo .fan-arm { background: #64748b; }
 
-    .crowd-hyped .fan, .crowd-exploding .fan {
-      animation: fanJump 0.34s infinite alternate ease-in-out;
-    }
+    .crowd-mild .fan { animation: fanNod 0.5s infinite alternate ease-in-out; }
+    .crowd-hyped .fan, .crowd-exploding .fan { animation: fanJump 0.34s infinite alternate ease-in-out; }
     .crowd-hyped .fan-arm.left, .crowd-exploding .fan-arm.left { transform: rotate(-16deg) translateY(-8px); }
     .crowd-hyped .fan-arm.right, .crowd-exploding .fan-arm.right { transform: rotate(16deg) translateY(-8px); }
 
-    @keyframes fanJump {
-      0% { transform: translateY(0px); }
-      100% { transform: translateY(-9px); }
-    }
+    @keyframes fanNod { 0% { transform: translateY(0px); } 100% { transform: translateY(-3px); } }
+    @keyframes fanJump { 0% { transform: translateY(0px); } 100% { transform: translateY(-9px); } }
 
-    /* 選択肢ボタン */
-    .choice-btn {
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-    }
+    .choice-btn { transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease; }
     .choice-btn:active:not(:disabled) { transform: scale(0.95); }
     .choice-btn:disabled { opacity: 0.5; }
 
-    /* スクロールバー非表示 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ヒント用の母音ハイライト */
     .rhyme-hint {
       color: #fde047;
       text-shadow: 0 0 10px rgba(253, 224, 71, 0.7);
@@ -143,13 +101,234 @@
       text-decoration-color: rgba(253, 224, 71, 0.6);
       text-underline-offset: 4px;
     }
+
+    .cutin-pop { animation: cutinPop 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes cutinPop {
+      0% { transform: scale(1.35); opacity: 0; }
+      60% { transform: scale(0.96); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==================== 内蔵ユーティリティCSS（外部CDN不要） ==================== */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .bottom-0 { bottom: 0; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .pointer-events-none { pointer-events: none; }
+
+    .w-full { width: 100%; }
+    .w-px { width: 1px; }
+    .w-\[3px\] { width: 3px; }
+    .h-full { height: 100%; }
+    .h-5 { height: 1.25rem; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[140px\] { min-width: 140px; }
+    .min-h-\[18px\] { min-height: 18px; }
+    .min-h-\[22px\] { min-height: 22px; }
+    .min-h-\[24px\] { min-height: 24px; }
+    .min-h-\[42px\] { min-height: 42px; }
+    .min-h-\[56px\] { min-height: 56px; }
+
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pb-2 { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pb-4 { padding-bottom: 1rem; }
+
+    .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
+    .my-auto { margin-top: auto; margin-bottom: auto; }
+    .mb-0\.5 { margin-bottom: 0.125rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .ml-2 { margin-left: 0.5rem; }
+
+    .space-y-1\.5 > :not(:first-child) { margin-top: 0.375rem; }
+    .space-y-2 > :not(:first-child) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not(:first-child) { margin-top: 0.625rem; }
+    .space-y-3 > :not(:first-child) { margin-top: 0.75rem; }
+    .space-y-4 > :not(:first-child) { margin-top: 1rem; }
+
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border: 1px solid transparent; }
+    .border-2 { border: 2px solid transparent; }
+    .border-dashed { border-style: dashed; }
+    .border-t { border-top: 1px solid transparent; }
+    .border-b { border-bottom: 1px solid transparent; }
+    .border-x { border-left: 1px solid transparent; border-right: 1px solid transparent; }
+
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-white\/20 { border-color: rgba(255, 255, 255, 0.20); }
+    .border-slate-700 { border-color: #334155; }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.40); }
+    .border-amber-400\/60 { border-color: rgba(251, 191, 36, 0.60); }
+    .border-sky-400 { border-color: #38bdf8; }
+    .border-sky-400\/30 { border-color: rgba(56, 189, 248, 0.30); }
+    .border-rose-400\/30 { border-color: rgba(251, 113, 133, 0.30); }
+    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.30); }
+    .border-rose-500\/50 { border-color: rgba(244, 63, 94, 0.50); }
+    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.30); }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.40); }
+    .border-emerald-400\/60 { border-color: rgba(52, 211, 153, 0.60); }
+    .border-purple-400\/40 { border-color: rgba(192, 132, 252, 0.40); }
+    .focus\:border-purple-400:focus { border-color: #c084fc; }
+    .focus\:outline-none:focus { outline: none; }
+
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-800\/80 { background-color: rgba(30, 41, 59, 0.80); }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.60); }
+    .bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.70); }
+    .bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.90); }
+    .bg-slate-950 { background-color: #020617; }
+    .bg-slate-950\/60 { background-color: rgba(2, 6, 23, 0.60); }
+    .bg-slate-950\/85 { background-color: rgba(2, 6, 23, 0.85); }
+    .bg-slate-950\/90 { background-color: rgba(2, 6, 23, 0.90); }
+    .bg-slate-950\/95 { background-color: rgba(2, 6, 23, 0.95); }
+    .bg-white\/30 { background-color: rgba(255, 255, 255, 0.30); }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-400\/10 { background-color: rgba(251, 191, 36, 0.10); }
+    .bg-amber-400\/15 { background-color: rgba(251, 191, 36, 0.15); }
+    .bg-sky-400\/15 { background-color: rgba(56, 189, 248, 0.15); }
+    .bg-emerald-400\/25 { background-color: rgba(52, 211, 153, 0.25); }
+    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.10); }
+    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.20); }
+    .bg-rose-500\/20 { background-color: rgba(244, 63, 94, 0.20); }
+    .bg-purple-500 { background-color: #a855f7; }
+
+    .bg-gradient-to-r.from-amber-400.via-orange-400.to-rose-500 {
+      background-image: linear-gradient(to right, #fbbf24, #fb923c, #f43f5e);
+    }
+    .bg-gradient-to-r.from-sky-400.via-amber-400.to-rose-500 {
+      background-image: linear-gradient(to right, #38bdf8, #fbbf24, #f43f5e);
+    }
+    .bg-gradient-to-r.from-rose-500.to-amber-500 {
+      background-image: linear-gradient(to right, #f43f5e, #f59e0b);
+    }
+
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .uppercase { text-transform: uppercase; }
+
+    .text-\[10px\] { font-size: 10px; line-height: 14px; }
+    .text-\[11px\] { font-size: 11px; line-height: 15px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .text-5xl { font-size: 3rem; line-height: 1.05; }
+    .text-7xl { font-size: 4.5rem; line-height: 1; }
+    .text-8xl { font-size: 6rem; line-height: 1; }
+
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .leading-tight { line-height: 1.2; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+
+    .text-white { color: #ffffff; }
+    .text-slate-950 { color: #020617; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-sky-200 { color: #bae6fd; }
+    .text-rose-400 { color: #fb7185; }
+    .text-rose-300 { color: #fda4af; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-purple-200 { color: #e9d5ff; }
+
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35), 0 4px 6px -4px rgba(0, 0, 0, 0.35); }
+    .shadow-\[0_0_8px_\#fbbf24\] { box-shadow: 0 0 8px #fbbf24; }
+    .shadow-\[0_10px_30px_rgba\(251\,146\,60\,0\.4\)\] { box-shadow: 0 10px 30px rgba(251, 146, 60, 0.4); }
+    .drop-shadow { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+    .drop-shadow-\[0_4px_20px_rgba\(251\,191\,36\,0\.35\)\] { filter: drop-shadow(0 4px 20px rgba(251, 191, 36, 0.35)); }
+    .drop-shadow-\[0_6px_28px_rgba\(251\,191\,36\,0\.45\)\] { filter: drop-shadow(0 6px 28px rgba(251, 191, 36, 0.45)); }
+
+    .transition { transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .active\:scale-95:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
   <div id="app-frame" class="map-club">
 
     <!-- ==================== TITLE OVERLAY ==================== -->
-    <div id="title-screen" class="absolute inset-0 z-30 flex flex-col justify-between p-6 bg-slate-950/90 backdrop-blur-md">
+    <div id="title-screen" class="absolute inset-0 z-30 flex flex-col justify-between p-6 bg-slate-950/90 backdrop-blur-md overflow-y-auto no-scrollbar">
       <div class="pt-4 text-center">
         <div class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-widest mb-3">
           JAPANESE MC BATTLE
@@ -164,7 +343,6 @@
       </div>
 
       <div class="space-y-4">
-        <!-- マップ / ビート選択 -->
         <div>
           <div class="text-[11px] text-slate-400 font-bold tracking-wider mb-1.5">STAGE / BEAT</div>
           <div class="grid grid-cols-3 gap-2" id="map-selector">
@@ -183,7 +361,6 @@
           </div>
         </div>
 
-        <!-- 対戦モード切替 -->
         <div class="grid grid-cols-3 gap-1.5">
           <button id="mode-cpu" class="rounded-xl py-2 text-[11px] font-bold border-2 border-sky-400 bg-sky-400/15 text-sky-200">
             vs CPU
@@ -196,33 +373,16 @@
           </button>
         </div>
 
-        <!-- オンライン ルームパネル（ルーム対戦選択時のみ表示） -->
         <div id="room-panel" class="hidden rounded-2xl bg-slate-900/90 border border-purple-400/40 p-3 space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-create-room" class="py-2 rounded-xl bg-purple-500 text-white text-xs font-black active:scale-95">
-              部屋を作る
-            </button>
-            <button id="btn-join-room-toggle" class="py-2 rounded-xl bg-slate-800 border border-white/15 text-slate-200 text-xs font-bold active:scale-95">
-              部屋に入る
-            </button>
-          </div>
-          <div id="room-join-box" class="hidden flex gap-1.5">
-            <input id="input-room-code" type="text" maxlength="4" placeholder="コード(4桁)" class="flex-1 min-w-0 rounded-xl bg-slate-950 border border-white/20 px-3 py-1.5 text-center font-display text-lg tracking-widest text-white uppercase focus:outline-none focus:border-purple-400" />
-            <button id="btn-join-room" class="px-3 py-1.5 rounded-xl bg-purple-500 text-white text-xs font-black active:scale-95">
-              参加
-            </button>
-          </div>
-          <div id="room-status" class="text-[11px] text-center text-purple-200 font-bold min-h-[18px]">
-            部屋を作るか、コードを入力してね
+          <div class="text-[11px] text-center text-purple-200 font-bold">
+            ※ 1ファイル単体版ではルーム対戦は準備中です（vs CPU / 2P交代が遊べます）
           </div>
         </div>
 
-        <!-- ヒント設定 -->
         <button id="btn-toggle-hint" class="w-full rounded-xl py-2 text-xs font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 flex items-center justify-center gap-2">
           <span>ガイドヒント：</span><span id="hint-status-label" class="font-black">ON（おすすめ）</span>
         </button>
 
-        <!-- スタートボタン -->
         <button id="btn-start" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-display text-2xl font-bold tracking-wider shadow-[0_10px_30px_rgba(251,146,60,0.4)] active:scale-95 transition">
           BATTLE START
         </button>
@@ -250,7 +410,6 @@
 
     <!-- ==================== LYRICS & STAGE ==================== -->
     <div id="stage-area" class="flex-1 flex flex-col justify-between p-4 relative overflow-hidden">
-      <!-- 前のターン/小節の言葉 -->
       <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-3">
         <div class="flex items-center justify-between mb-1">
           <span class="text-[10px] font-bold tracking-wider text-slate-400">PREVIOUS BAR</span>
@@ -261,7 +420,6 @@
         </div>
       </div>
 
-      <!-- 現在のセットアップ歌詞 -->
       <div class="text-center my-auto py-2">
         <div id="feedback-badge" class="inline-block min-h-[24px] px-3 py-0.5 rounded-full text-xs font-black tracking-wider text-amber-300 mb-2"></div>
         <div id="setup-line" class="text-xl font-black text-white leading-snug drop-shadow min-h-[56px] flex items-center justify-center px-2">
@@ -272,22 +430,18 @@
         </div>
       </div>
 
-      <!-- タイミングバー -->
       <div id="beat-bar-container" class="mb-1">
         <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1 px-0.5">
           <span>BEAT</span>
           <span id="drop-label" class="text-amber-300">DROP → 4拍目</span>
         </div>
         <div class="relative h-5 rounded-full bg-slate-900 border border-white/15 overflow-hidden">
-          <!-- JUST ゾーン（ヒントON時のみ表示） -->
           <div id="just-zone" class="absolute top-0 bottom-0 bg-emerald-400/25 border-x border-emerald-400/60" style="left: 69%; width: 16%;"></div>
-          <!-- 拍の縦線（ヒントON時のみ表示） -->
           <div id="guide-lines" class="absolute inset-0 pointer-events-none z-20">
             <div class="absolute top-0 bottom-0 w-px bg-white/30" style="left: 25%;"></div>
             <div class="absolute top-0 bottom-0 w-px bg-white/30" style="left: 50%;"></div>
             <div class="absolute top-0 bottom-0 w-[3px] bg-amber-400 shadow-[0_0_8px_#fbbf24]" style="left: 75%;"></div>
           </div>
-          <!-- 進行バー -->
           <div id="beat-progress" class="relative z-10 h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 rounded-full" style="width: 0%;"></div>
         </div>
       </div>
@@ -322,6 +476,12 @@
       <div id="crowd-wrap" class="crowd-wrap crowd-warm"></div>
     </div>
 
+    <!-- ==================== COUNTDOWN CUT-IN OVERLAY ==================== -->
+    <div id="countdown-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 backdrop-blur-sm pointer-events-none px-6 text-center" style="z-index: 35;">
+      <div id="countdown-sub" class="text-sm font-black tracking-widest text-amber-300 mb-3"></div>
+      <div id="countdown-main" class="font-display text-7xl font-black text-white drop-shadow-[0_6px_28px_rgba(251,191,36,0.45)] leading-tight"></div>
+    </div>
+
     <!-- ==================== RESULT OVERLAY ==================== -->
     <div id="result-screen" class="hidden absolute inset-0 z-40 flex flex-col bg-slate-950/95 backdrop-blur-md p-5 overflow-y-auto no-scrollbar">
       <div class="text-center pt-2 pb-4 border-b border-white/10">
@@ -341,7 +501,6 @@
         </div>
       </div>
 
-      <!-- アクションボタン -->
       <div class="space-y-2.5 my-4">
         <button id="btn-overtime" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-sm shadow-lg active:scale-95">
           延長戦へ突入！（ヒントなし・高速）
@@ -359,501 +518,43 @@
         </div>
       </div>
 
-      <!-- 詳細・講評パネル -->
       <div id="result-details" class="hidden space-y-3 pb-4"></div>
     </div>
 
   </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     // =========================================================================
-    // 0. オンライン同期（ルームコード対戦用）初期化
+    // 1. かな・母音抽出 & ユーティリティ
     // =========================================================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let roomUnsub = null;
+    const KANA_VOWEL_MAP = {
+      'あ':'a','ぁ':'a','か':'a','が':'a','さ':'a','ざ':'a','た':'a','だ':'a','な':'a','は':'a','ば':'a','ぱ':'a','ま':'a','や':'a','ゃ':'a','ら':'a','わ':'a',
+      'い':'i','ぃ':'i','き':'i','ぎ':'i','し':'i','じ':'i','ち':'i','ぢ':'i','に':'i','ひ':'i','び':'i','ぴ':'i','み':'i','り':'i','ゐ':'i',
+      'う':'u','ぅ':'u','く':'u','ぐ':'u','す':'u','ず':'u','つ':'u','づ':'u','ぬ':'u','ふ':'u','ぶ':'u','ぷ':'u','む':'u','ゆ':'u','ゅ':'u','る':'u',
+      'え':'e','ぇ':'e','け':'e','げ':'e','せ':'e','ぜ':'e','て':'e','で':'e','ね':'e','へ':'e','べ':'e','ぺ':'e','め':'e','れ':'e','ゑ':'e',
+      'お':'o','ぉ':'o','こ':'o','ご':'o','そ':'o','ぞ':'o','と':'o','ど':'o','の':'o','ほ':'o','ぼ':'o','ぽ':'o','も':'o','よ':'o','ょ':'o','ろ':'o','を':'o',
+      'ん':'n'
+    };
 
-    async function initOnline() {
-      if (typeof __firebase_config === 'undefined') return null;
-      try {
-        if (!db) {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          db = getFirestore(app);
-          auth = getAuth(app);
-        }
-        if (!currentUser) {
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          }
-        }
-        return currentUser;
-      } catch (e) {
-        console.error("Online init error:", e);
-        return null;
+    function getVowels(reading) {
+      if (!reading) return "";
+      let out = "";
+      for (const ch of reading) {
+        if (ch === "ー" && out.length > 0) out += out[out.length - 1];
+        else if (KANA_VOWEL_MAP[ch]) out += KANA_VOWEL_MAP[ch];
       }
+      return out;
     }
 
-    function generateRoomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
+    function countTailVowelMatch(prevVowels, curVowels) {
+      if (!prevVowels || !curVowels) return { count: 0, matched: "" };
+      let count = 0, i = prevVowels.length - 1, j = curVowels.length - 1, matched = "";
+      while (i >= 0 && j >= 0 && prevVowels[i] === curVowels[j]) {
+        matched = prevVowels[i] + matched;
+        count++; i--; j--;
+      }
+      return { count, matched };
     }
 
-    // =========================================================================
-    // 1. マップ（ビート）設定
-    // =========================================================================
-    const MAPS = {
-      club: { name: "CLUB", bpm: 90, css: "map-club", kick: [1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0], snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], hat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1] },
-      boombap: { name: "BOOM BAP", bpm: 86, css: "map-boombap", kick: [1,0,0,1, 0,0,0,0, 1,0,1,0, 0,0,0,0], snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], hat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0] },
-      trap: { name: "TRAP", bpm: 104, css: "map-trap", kick: [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0], snare: [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], hat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] }
-    };
-
-    // =========================================================================
-    // 2. 1小節目（10種からランダム4択）と分岐ルートプール
-    // =========================================================================
-    const ALL_BAR1_CHOICES = [
-      { text: "冷蔵庫", routeKey: "冷蔵庫", reading: "れいぞうこ", role: "PUNCHLINE", score: 85, crowdTag: "OHHH", note: "生活感ある強い比喩で掴みバッチリ！" },
-      { text: "伝説", routeKey: "伝説", reading: "でんせつ", role: "HARD_RHYME", score: 88, crowdTag: "OHHH", note: "王道ワード。後の「e-e-u」韻に繋げやすい。" },
-      { text: "宇宙船", routeKey: "宇宙船", reading: "うちゅうせん", role: "HARD_RHYME", score: 87, crowdTag: "SICK", note: "スケール大。「u-u-e-n」の固い韻に発展。" },
-      { text: "コンビニ", routeKey: "コンビニ", reading: "こんびに", role: "PUNCHLINE", score: 83, crowdTag: "OHHH", note: "身近なワードで観客に刺さりやすい。" },
-      { text: "ラーメン", routeKey: "ラーメン", reading: "らーめん", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "語尾の響き「a-e-n」が超踏みやすい。" },
-      { text: "ゲーセン", routeKey: "ゲーセン", reading: "げーせん", role: "PUNCHLINE", score: 85, crowdTag: "SICK", note: "バトルと相性抜群のゲーム比喩。" },
-      { text: "スマホ", routeKey: "スマホ", reading: "すまほ", role: "PUNCHLINE", score: 84, crowdTag: "OHHH", note: "現代っぽさ全開。充電・画面系の比喩に強い。" },
-      { text: "新幹線", routeKey: "新幹線", reading: "しんかんせん", role: "HARD_RHYME", score: 88, crowdTag: "SICK", note: "スピード感抜群。「i-n-a-n-e-n」の超固い韻へ。" },
-      { text: "カラオケ", routeKey: "カラオケ", reading: "からおけ", role: "PUNCHLINE", score: 83, crowdTag: "OHHH", note: "歌・マイクの文脈でバトルと相性良し。" },
-      { text: "サウナ", routeKey: "サウナ", reading: "さうな", role: "PUNCHLINE", score: 85, crowdTag: "OHHH", note: "熱さ・ととのう比喩が観客にウケやすい。" }
-    ];
-
-    const BRANCH_ROUTES = {
-      "冷蔵庫": [
-        {
-          setup_line: "中身の熱が冷めた",
-          choices: [
-            { text: "冷凍庫", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: れいぞうこ × れいとうこ (e-i-o-u-o 完全一致)" },
-            { text: "敬老も", role: "HARD_RHYME", score: 89, crowdTag: "OHHH", note: "○ 韻◎: れいぞうこ × けいろうも (e-i-o-u-o)" },
-            { text: "警報音", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 韻◎: れいぞうこ × けいほうおん" },
-            { text: "製造所", role: "HARD_RHYME", score: 74, crowdTag: "HMM", note: "△ 韻は固いが意味の繋がりが薄い (ぞうこ × ぞうしょ)" },
-            { text: "賞味期限", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ パンチライン: 冷蔵庫からの関連アンサーが鋭い", nextBar: {
-              setup_line: "俺に勝とうなんてまさに",
-              choices: [
-                { text: "勝機なし", role: "HARD_RHYME", score: 94, crowdTag: "OHHH", note: "○ 韻＋意味◎: しょうみ × しょうき (o-u-i)" },
-                { text: "正気じゃねえ", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: しょうみきげん × しょうきじゃねえ" },
-                { text: "葬儀場", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが文脈がズレている" },
-                { text: "氷点下", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 関連はあるが前の韻を踏めていない" }
-              ]
-            }},
-            { text: "製氷皿", role: "WEAK", score: 54, crowdTag: "HMM", note: "△ 関連はあるが、韻が少し甘い" },
-            { text: "電子レンジ", role: "MISS", score: 15, crowdTag: "BOOO", note: "× 韻も踏めておらず、流れもチグハグ" }
-          ]
-        },
-        {
-          setup_line: "もうとっくに過ぎた",
-          choices: [
-            { text: "賞味期限", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 完璧なアンサー！観客爆沸き" },
-            { text: "氷点下", role: "PUNCHLINE", score: 91, crowdTag: "OHHH", note: "○ 冷え切ったスキルへの鋭い比喩" },
-            { text: "冷蔵室", role: "WEAK", score: 58, crowdTag: "HMM", note: "△ 少し弱い。もう一捻り欲しい" },
-            { text: "映像も", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが文脈が繋がらない" },
-            { text: "野菜室", role: "MISS", score: 25, crowdTag: "BOOO", note: "× パンチ不足" }
-          ]
-        },
-        {
-          setup_line: "俺のラップで会場を",
-          choices: [
-            { text: "凍らせる", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 締めの決め台詞としてカッコいい！" },
-            { text: "解凍する", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 冷蔵庫の比喩を綺麗に回収" },
-            { text: "閉めて帰れ", role: "PUNCHLINE", score: 92, crowdTag: "OHHH", note: "○ 相手を追い払う強いオチ" },
-            { text: "おやすみ", role: "RUSH", score: 22, crowdTag: "BOOO", note: "× オチで優しすぎて空回り" }
-          ]
-        }
-      ],
-      "伝説": [
-        {
-          setup_line: "お前のラップはただの",
-          choices: [
-            { text: "前節", role: "HARD_RHYME", score: 92, crowdTag: "OHHH", note: "◎ 韻: でんせつ × ぜんせつ (e-n-e-u)" },
-            { text: "演説", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: 退屈な話というディス" },
-            { text: "建設", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は合っているが意味が繋がらない" },
-            { text: "偽物だ", role: "PUNCHLINE", score: 86, crowdTag: "OHHH", note: "○ 意味は強いが韻は甘め" },
-            { text: "みかん", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
-          ]
-        },
-        {
-          setup_line: "俺の言葉には宿る",
-          choices: [
-            { text: "情熱", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻: でんせつ × じょうねつ" },
-            { text: "強烈", role: "HARD_RHYME", score: 91, crowdTag: "OHHH", note: "○ 韻と勢いがバッチリ" },
-            { text: "連結", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は近いが文脈が不自然" },
-            { text: "魂が", role: "PUNCHLINE", score: 88, crowdTag: "OHHH", note: "○ 王道で熱い" },
-            { text: "カーテン", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "今夜この場で下す",
-          choices: [
-            { text: "決着を", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 堂々とした締めのオチ！" },
-            { text: "建設を", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 無理やり韻に寄せている" },
-            { text: "全滅だ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋決め台詞の最強combo" },
-            { text: "また今度", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 締めで逃げてしまっている" }
-          ]
-        }
-      ],
-      "宇宙船": [
-        {
-          setup_line: "地球じゃ狭すぎ俺の",
-          choices: [
-            { text: "空中戦", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: うちゅうせん × くうちゅうせん" },
-            { text: "急上昇", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ スケール感が最高" },
-            { text: "注文書", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 響きは近いが意味が謎" },
-            { text: "駐車場", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 韻は少し掠るがスケールダウン" },
-            { text: "おにぎり", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
-          ]
-        },
-        {
-          setup_line: "お前のレベルはただの",
-          choices: [
-            { text: "無重力", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 軽すぎて響かないという上手いディス", nextBar: {
-              setup_line: "お前のフロウじゃ俺には",
-              choices: [
-                { text: "通じない", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: むじゅうりょく × つうじない (u-u)" },
-                { text: "宇宙規模", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 宇宙船の文脈と響きがバッチリ" },
-                { text: "重症だ", role: "HARD_RHYME", score: 88, crowdTag: "OHHH", note: "○ 韻: じゅうりょく × じゅうしょう" },
-                { text: "バナナ", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-              ]
-            }},
-            { text: "宇宙塵", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 宇宙船の文脈で最強の返し" },
-            { text: "中級者", role: "HARD_RHYME", score: 85, crowdTag: "OHHH", note: "○ 韻も近いし意味も通る" },
-            { text: "抽選券", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は合っているが繋がらない" },
-            { text: "バナナ", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "光速でぶっちぎる",
-          choices: [
-            { text: "銀河系", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 宇宙規模の決め台詞！" },
-            { text: "流星群", role: "HARD_RHYME", score: 92, crowdTag: "OHHH", note: "○ 映像が浮かぶカッコいい締め" },
-            { text: "通信線", role: "HARD_RHYME", score: 69, crowdTag: "HMM", note: "△ 韻は固いがオチとして意味が弱い" },
-            { text: "じゃあね", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× オチとして弱すぎる" }
-          ]
-        }
-      ],
-      "コンビニ": [
-        {
-          setup_line: "24時間ずっと",
-          choices: [
-            { text: "レジ待ち", role: "WEAK", score: 76, crowdTag: "OHHH", note: "○ 部分韻＋関連◎: こんびに × れじまち (iの音で軽く踏みつつ文脈◎)" },
-            { text: "商品に", role: "HARD_RHYME", score: 92, crowdTag: "SICK", note: "◎ 韻＋意味◎: こんびに × しょうひんに" },
-            { text: "ゾンビに", role: "HARD_RHYME", score: 72, crowdTag: "HMM", note: "△ 韻は固いが急にホラーで繋がりにくい" },
-            { text: "品切れだ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ ネタもスキルも品切れという強烈ディス", nextBar: {
-              setup_line: "お前のラップはもうすぐ",
-              choices: [
-                { text: "命切れだ", role: "HARD_RHYME", score: 96, crowdTag: "SICK", note: "◎ 韻＋意味◎: しなぎれだ × いのちぎれだ" },
-                { text: "気力ゼロ", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 部分韻＋文脈◎" },
-                { text: "一等地", role: "WEAK", score: 54, crowdTag: "HMM", note: "△ 関連はあるが前の韻を踏めていない" },
-                { text: "鉛筆", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-              ]
-            }},
-            { text: "鉛筆", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "俺のライムはいつでも",
-          choices: [
-            { text: "本気に", role: "HARD_RHYME", score: 93, crowdTag: "OHHH", note: "◎ 韻: こんびに × ほんきに" },
-            { text: "一等地", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ コンビニの立地と格の違いを掛けた神ライン" },
-            { text: "おにぎり", role: "WEAK", score: 56, crowdTag: "HMM", note: "△ 部分韻(i)はあるが少し弱い" },
-            { text: "ゴミ箱", role: "MISS", score: 18, crowdTag: "BOOO", note: "× 脈絡がズレている" }
-          ]
-        },
-        {
-          setup_line: "今すぐお前はここで",
-          choices: [
-            { text: "お会計", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ コンビニで綺麗に締めるオチ！" },
-            { text: "閉店だ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 24時間営業を終わらせる強い締め" },
-            { text: "コンビに", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は同じだが意味が通らない" },
-            { text: "また来てね", role: "RUSH", score: 24, crowdTag: "BOOO", note: "× バトルの締めで優しすぎ" }
-          ]
-        }
-      ],
-      "ラーメン": [
-        {
-          setup_line: "お前のフロウはまるで",
-          choices: [
-            { text: "のびた麺", role: "PUNCHLINE", score: 92, crowdTag: "SICK", note: "◎ 部分韻(e-n)＋意味◎: コシがないフロウを的確にディス", nextBar: {
-              setup_line: "ここで俺からトドメの",
-              choices: [
-                { text: "お見舞いだ", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻＋意味◎: のびためん × おみまいだ (o-i-a)" },
-                { text: "ゴミ発言", role: "HARD_RHYME", score: 91, crowdTag: "OHHH", note: "○ 韻: のびためん × ごみはつげん" },
-                { text: "完全系", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 勢いはあるが前の韻と繋がっていない" },
-                { text: "傘", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
-              ]
-            }},
-            { text: "画面", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻(a-e-n)は近いが文脈が繋がらない" },
-            { text: "仮面", role: "HARD_RHYME", score: 84, crowdTag: "OHHH", note: "○ 韻: らーめん × かめん (a-e-n)" },
-            { text: "湯切りミス", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ キレがないという鋭い比喩", nextBar: {
-              setup_line: "俺のフロウならすぐに",
-              choices: [
-                { text: "見切りつく", role: "HARD_RHYME", score: 97, crowdTag: "SICK", note: "◎ 韻＋意味◎: ゆぎりみす × みきりつく (u-i-i-i-u 完全一致！)" },
-                { text: "不意に効く", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: ゆぎりみす × ふいにきく (u-i-i-i-u)" },
-                { text: "切りにく", role: "HARD_RHYME", score: 72, crowdTag: "HMM", note: "△ 韻は合っているが文脈が少し不自然" },
-                { text: "超濃いめ", role: "WEAK", score: 50, crowdTag: "HMM", note: "△ 意味は繋がるが、前の「湯切りミス」の韻を踏めていない" }
-              ]
-            }},
-            { text: "タンス", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "スープが命、俺のは",
-          choices: [
-            { text: "超濃いめ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ キャラも言葉も濃厚で強い！" },
-            { text: "完全系", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 勢いと響きがGood" },
-            { text: "カーテン", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 語尾(e-n)だけ合ってて意味が崩壊" },
-            { text: "割り箸", role: "WEAK", score: 50, crowdTag: "HMM", note: "△ 関連はあるが弱い" },
-            { text: "傘", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "全部飲み干して今夜",
-          choices: [
-            { text: "完食だ", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 相手を丸ごと喰らい尽くす最強のオチ！" },
-            { text: "ごちそうさま", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 余裕の勝利を示す決め台詞" },
-            { text: "断念", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は合ってるが自分で諦めてしまっている" },
-            { text: "じゃあね", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 締めで空回り" }
-          ]
-        }
-      ],
-      "ゲーセン": [
-        {
-          setup_line: "コイン入れてもすぐ",
-          choices: [
-            { text: "ゲームオーバー", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 王道かつ超わかりやすいパンチライン！", nextBar: {
-              setup_line: "俺の実力見せてやる",
-              choices: [
-                { text: "全部クリア", role: "PUNCHLINE", score: 94, crowdTag: "OHHH", note: "○ ゲーセンの文脈で綺麗な返し" },
-                { text: "制覇するぜ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: げーむ × せいは (e-u/e-i)" },
-                { text: "名言", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 韻はゲーセン寄りだが直前ワードとズレ" },
-                { text: "タマネギ", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
-              ]
-            }},
-            { text: "連敗中", role: "PUNCHLINE", score: 92, crowdTag: "OHHH", note: "○ ゲーセンの文脈でバッチリ刺さる" },
-            { text: "停電", role: "HARD_RHYME", score: 74, crowdTag: "HMM", note: "△ 韻(e-i-e-n)は固いが少し強引" },
-            { text: "体験", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は合っているが繋がりが弱い" },
-            { text: "ほうれん草", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "俺のスキルはまさに",
-          choices: [
-            { text: "ハイスコア", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 圧倒的な実力差をアピール！" },
-            { text: "名言", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 韻: げーせん × めいげん (e-i-e-n)" },
-            { text: "両替機", role: "WEAK", score: 52, crowdTag: "HMM", note: "△ 関連はあるが迫力不足" },
-            { text: "タマネギ", role: "MISS", score: 10, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "お前のランクは一生",
-          choices: [
-            { text: "最底辺", role: "HARD_RHYME", score: 98, crowdTag: "SICK", note: "◎ 韻: げーせん × ていへん (e-i-e-n)＋超強烈ディス" },
-            { text: "平然", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は合っているが意味が繋がっていない" },
-            { text: "チュートリアル", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ まだ初心者扱いする強烈なオチ" },
-            { text: "おつかれ", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 決め台詞の場面で雑に締めてしまい弱い" }
-          ]
-        }
-      ],
-      "スマホ": [
-        {
-          setup_line: "もう電池切れ寸前の",
-          choices: [
-            { text: "画面割れ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ スマホのボロボロ感をうまく表現" },
-            { text: "砂場", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は近いが、電池切れと全く繋がっていない" },
-            { text: "裏側", role: "HARD_RHYME", score: 84, crowdTag: "OHHH", note: "○ 韻: すまほ × うらがわ (母音近い)" },
-            { text: "機内モード", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 観客との電波が切れてる強烈な比喩", nextBar: {
-              setup_line: "お前の声は聞こえねえ",
-              choices: [
-                { text: "時代遅れ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: きない × じだい (i-a-i)" },
-                { text: "圏外だろ", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 機内モードからの綺麗な回収" },
-                { text: "未来ゼロ", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻＋意味◎: きない × みらい" },
-                { text: "大根", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-              ]
-            }},
-            { text: "キャベツ", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "俺の通知は鳴り止まねえ",
-          choices: [
-            { text: "圏外だろ", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 誰にも届いてないというディス" },
-            { text: "熊の巣", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 無理やり寄せただけで意味が崩壊" },
-            { text: "マナーモード", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 相手が静かすぎるのを皮肉った良ライン" },
-            { text: "大根", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
-          ]
-        },
-        {
-          setup_line: "今夜お前をそのまま",
-          choices: [
-            { text: "強制終了", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 締めの決め台詞として最高！" },
-            { text: "初期化完了", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 最初からやり直せという強烈オチ" },
-            { text: "砂嵐", role: "HARD_RHYME", score: 72, crowdTag: "HMM", note: "△ 語感は近いが、意味の繋がりが薄い" },
-            { text: "おはよう", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× オチで挨拶は空回り" }
-          ]
-        }
-      ],
-      "新幹線": [
-        {
-          setup_line: "スピード感ゼロのお前と",
-          choices: [
-            { text: "人間性", role: "HARD_RHYME", score: 94, crowdTag: "SICK", note: "◎ 韻＋意味◎: スピードだけでなく人間性もディスる" },
-            { text: "敏感線", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 韻は固いが意味が繋がらない" },
-            { text: "各駅停車", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 新幹線との対比が完璧なパンチライン" },
-            { text: "みそ汁", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 韻も意味もズレ" }
-          ]
-        },
-        {
-          setup_line: "東京から大阪まで響く",
-          choices: [
-            { text: "震撼させ", role: "HARD_RHYME", score: 95, crowdTag: "SICK", note: "◎ 韻＋意味◎: 会場を揺らす流れにドンピシャ" },
-            { text: "林間学校", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 韻は掠るが意味が繋がらない" },
-            { text: "のぞみ通り", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 新幹線の名前を掛けた神ライン" },
-            { text: "傘立て", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
-          ]
-        },
-        {
-          setup_line: "このまま一気に置いていく",
-          choices: [
-            { text: "終電逃せ", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 相手を完全に置いていく強いオチ" },
-            { text: "診断書", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが、流れと噛み合わない" },
-            { text: "定刻通り", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 余裕の勝利を示すクールなオチ" },
-            { text: "こんにちは", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× 締めの場面で挨拶はNG" }
-          ]
-        }
-      ],
-      "カラオケ": [
-        {
-          setup_line: "音程もリズムもズレた",
-          choices: [
-            { text: "喉カラカラ", role: "PUNCHLINE", score: 92, crowdTag: "OHHH", note: "○ カラオケ×声が出ないという綺麗な回収" },
-            { text: "腹踊り", role: "HARD_RHYME", score: 66, crowdTag: "HMM", note: "△ 響きは近いが意味がズレている" },
-            { text: "採点不能", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ 圧倒的パンチライン！観客爆沸き" },
-            { text: "鉛筆", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 無関係" }
-          ]
-        },
-        {
-          setup_line: "マイク握ってもただの",
-          choices: [
-            { text: "延長なし", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 時間切れ＆即終了のダブルミーニング" },
-            { text: "からあげ", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は近いが意味が全く繋がらない" },
-            { text: "エコー頼み", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 音響に頼ってるディス" },
-            { text: "冷蔵庫", role: "MISS", score: 15, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
-          ]
-        },
-        {
-          setup_line: "最後は会場まるごと",
-          choices: [
-            { text: "大合唱だ", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ 観客を巻き込む最高のオチ！" },
-            { text: "強制退室", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ 相手を追い出す強烈な締め" },
-            { text: "ばらまけ", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 響きは近いが意味不明" },
-            { text: "また明日", role: "RUSH", score: 22, crowdTag: "BOOO", note: "× バトルの締めで優しすぎ" }
-          ]
-        }
-      ],
-      "サウナ": [
-        {
-          setup_line: "俺のライムで熱気MAX",
-          choices: [
-            { text: "すぐととのう", role: "PUNCHLINE", score: 95, crowdTag: "SICK", note: "◎ サウナからの完璧な返し！" },
-            { text: "マグマ", role: "HARD_RHYME", score: 86, crowdTag: "OHHH", note: "○ 韻: さうな × まぐま (a-u-a)＋熱さもバッチリ" },
-            { text: "悪魔", role: "HARD_RHYME", score: 68, crowdTag: "HMM", note: "△ 韻は固いが少し意味が繋がりにくい" },
-            { text: "えんぴつ", role: "MISS", score: 12, crowdTag: "BOOO", note: "× 韻も意味もズレ" }
-          ]
-        },
-        {
-          setup_line: "お前のラップはぬるすぎる",
-          choices: [
-            { text: "外気浴行き", role: "PUNCHLINE", score: 93, crowdTag: "OHHH", note: "○ 外で冷やしてこいという上手い比喩" },
-            { text: "ダルマ", role: "HARD_RHYME", score: 65, crowdTag: "HMM", note: "△ 韻は近いが文脈が完全に謎" },
-            { text: "ロウリュ一発", role: "PUNCHLINE", score: 96, crowdTag: "SICK", note: "◎ サウナ用語を活かした熱いパンチライン" },
-            { text: "時計", role: "MISS", score: 14, crowdTag: "BOOO", note: "× 脈絡ゼロ" }
-          ]
-        },
-        {
-          setup_line: "汗だくのままここで",
-          choices: [
-            { text: "完全昇天", role: "PUNCHLINE", score: 97, crowdTag: "SICK", note: "◎ ととのう×KOのダブルミーニングで最高！" },
-            { text: "水風呂ダイブ", role: "PUNCHLINE", score: 94, crowdTag: "SICK", note: "◎ 勢いよく決まる締めのライン" },
-            { text: "カルマ", role: "HARD_RHYME", score: 70, crowdTag: "HMM", note: "△ 韻は固いが少し意味が浮いている" },
-            { text: "バイバイ", role: "RUSH", score: 20, crowdTag: "BOOO", note: "× オチで雑に締めてしまい空回り" }
-          ]
-        }
-      ]
-    };
-
-    // =========================================================================
-    // 3. 状態管理 & DOM参照
-    // =========================================================================
-    let state = {
-      mapKey: "club",
-      vsMode: "cpu", // "cpu" | "pvp" | "online"
-      roomCode: null,
-      myRole: null, // "p1" | "p2" (online時)
-      hintOn: true,
-      isOvertime: false,
-      running: false,
-      turn: "p1", // "p1" | "p2"
-      barIndex: 0, // 0..3
-      bpm: 90,
-      beatMs: 666,
-      barMs: 2666,
-      barStartTime: 0,
-      answeredThisBar: false,
-      activeRouteKey: null,
-      nextBarOverride: null,
-      currentBarData: null,
-      currentChoices: [],
-      p1Logs: [],
-      p2Logs: [],
-      p1Score: 0,
-      p2Score: 0,
-      timers: []
-    };
-
-    let rafId = null;
-    let audioCtx = null;
-
-    const elFrame = document.getElementById("app-frame");
-    const elTitle = document.getElementById("title-screen");
-    const elResult = document.getElementById("result-screen");
-    const elTurnBadge = document.getElementById("turn-badge");
-    const elBarBadge = document.getElementById("bar-badge");
-    const elHintPill = document.getElementById("hint-pill");
-    const elBpmPill = document.getElementById("bpm-pill");
-    const elPrevLine = document.getElementById("prev-line");
-    const elSpeakerPill = document.getElementById("speaker-pill");
-    const elSetupLine = document.getElementById("setup-line");
-    const elChosenWord = document.getElementById("chosen-word-display");
-    const elFeedback = document.getElementById("feedback-badge");
-    const elBeatBarContainer = document.getElementById("beat-bar-container");
-    const elProgress = document.getElementById("beat-progress");
-    const elGuideLines = document.getElementById("guide-lines");
-    const elJustZone = document.getElementById("just-zone");
-    const elDropLabel = document.getElementById("drop-label");
-    const elCrowdWrap = document.getElementById("crowd-wrap");
-    const elCrowdLabel = document.getElementById("crowd-label");
-    const choiceBtns = Array.from(document.querySelectorAll(".choice-btn"));
-
-    // =========================================================================
-    // 4. ヘルパー関数 & 観客生成
-    // =========================================================================
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -863,616 +564,1129 @@
       return a;
     }
 
-    function pickFourChoices(pool) {
-      if (pool.length <= 4) return shuffle(pool);
-      // 強い韻・パンチラインが偏って毎回同じにならないよう、強枠と通常枠を混ぜてランダム4択にする
-      const strong = shuffle(pool.filter(c => c.score >= 85));
-      const others = shuffle(pool.filter(c => c.score < 85));
-      const selected = [];
-      const strongCount = Math.min(strong.length, Math.random() < 0.5 ? 1 : 2);
-      for (let i = 0; i < strongCount; i++) selected.push(strong[i]);
-      for (let i = 0; i < others.length && selected.length < 4; i++) selected.push(others[i]);
-      for (let i = strongCount; i < strong.length && selected.length < 4; i++) selected.push(strong[i]);
-      return shuffle(selected);
-    }
+    // =========================================================================
+    // 2. マップ（ビート）設定
+    // =========================================================================
+    const MAPS = {
+      club: { name: "CLUB", bpm: 90, css: "map-club", kick: [1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0], snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], hat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1] },
+      boombap: { name: "BOOM BAP", bpm: 86, css: "map-boombap", kick: [1,0,0,1, 0,0,0,0, 1,0,1,0, 0,0,0,0], snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], hat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0] },
+      trap: { name: "TRAP", bpm: 104, css: "map-trap", kick: [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0], snare: [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], hat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] }
+    };
 
-    function clearAllTimers() {
-      state.timers.forEach(id => clearTimeout(id));
-      state.timers = [];
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      if ("speechSynthesis" in window) speechSynthesis.cancel();
-    }
+    // =========================================================================
+    // 3. 設計図（target_vowels / role 4枠 / 3軸スコア / next_hook / nextBar）
+    // =========================================================================
+    const BAR1_SETUPS = [
+      "お前のラップはただの", "実力で見りゃお前は", "マイクの前じゃまるで", "格の違いだ、お前は",
+      "みんな分かってる、お前は", "ステージの上じゃただの", "口だけ番長、中身は", "鏡を見てみろ、まるで",
+      "客が寝てるぞ、お前は", "韻も踏めない、まるで", "俺と比べりゃお前は", "勝てる気か？ その程度じゃ",
+      "声だけデカい、中身は", "ビートに合ってない、まるで", "今日で終わりだ、お前は", "よく出てきたな、まるで"
+    ];
 
-    function addTimer(fn, ms) {
-      const id = setTimeout(fn, ms);
-      state.timers.push(id);
-      return id;
-    }
+    const ALL_BAR1_CHOICES = [
+      { id: "A", text: "冷蔵庫", routeKey: "冷蔵庫", reading: "れいぞうこ", vowels: "e-i-o-u-o", role: "PUNCHLINE", rhyme_score: 70, punch_score: 90, context_fit: 85, crowd_reaction: "OHHH", next_hook: "冷え切ったスキルを温め直せ", note: "生活感ある強い比喩で掴みバッチリ！" },
+      { id: "B", text: "伝説", routeKey: "伝説", reading: "でんせつ", vowels: "e-e-u", role: "HARD_RHYME", rhyme_score: 90, punch_score: 78, context_fit: 85, crowd_reaction: "OHHH", next_hook: "自分で伝説とか言って恥ずかしい", note: "王道ワード。後の「e-e-u」韻に繋げやすい。" },
+      { id: "C", text: "宇宙船", routeKey: "宇宙船", reading: "うちゅうせん", vowels: "u-u-e-n", role: "HARD_RHYME", rhyme_score: 92, punch_score: 82, context_fit: 80, crowd_reaction: "SICK", next_hook: "地球に降りてこいよ宇宙人", note: "スケール大。「u-u-e-n」の固い韻に発展。" },
+      { id: "D", text: "コンビニ", routeKey: "コンビニ", reading: "こんびに", vowels: "o-i-i", role: "PUNCHLINE", rhyme_score: 75, punch_score: 88, context_fit: 85, crowd_reaction: "OHHH", next_hook: "いつでもどこでも安売りラップ", note: "身近なワードで観客に刺さりやすい。" },
+      { id: "E", text: "ラーメン", routeKey: "ラーメン", reading: "らーめん", vowels: "a-e-n", role: "HARD_RHYME", rhyme_score: 90, punch_score: 76, context_fit: 82, crowd_reaction: "OHHH", next_hook: "伸びきったフロウじゃ誰も食わない", note: "語尾の響き「a-e-n」が超踏みやすい。" },
+      { id: "F", text: "ゲーセン", routeKey: "ゲーセン", reading: "げーせん", vowels: "e-e-n", role: "PUNCHLINE", rhyme_score: 82, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "ワンコインで終わる雑魚キャラ", note: "バトルと相性抜群のゲーム比喩。" },
+      { id: "G", text: "スマホ", routeKey: "スマホ", reading: "すまほ", vowels: "u-a-o", role: "PUNCHLINE", rhyme_score: 74, punch_score: 85, context_fit: 86, crowd_reaction: "OHHH", next_hook: "充電切れの画面みたいに真っ暗", note: "現代っぽさ全開のワード。" },
+      { id: "H", text: "新幹線", routeKey: "新幹線", reading: "しんかんせん", vowels: "i-n-a-n-e-n", role: "HARD_RHYME", rhyme_score: 94, punch_score: 84, context_fit: 82, crowd_reaction: "SICK", next_hook: "スピード感で置き去りにする", note: "語尾の響きが超踏みやすい！" },
+      { id: "I", text: "カラオケ", routeKey: "カラオケ", reading: "からおけ", vowels: "a-a-o-e", role: "PUNCHLINE", rhyme_score: 72, punch_score: 84, context_fit: 85, crowd_reaction: "OHHH", next_hook: "採点機能じゃ60点止まり", note: "歌・マイクの文脈で刺さりやすい。" },
+      { id: "J", text: "サウナ", routeKey: "サウナ", reading: "さうな", vowels: "a-u-a", role: "PUNCHLINE", rhyme_score: 76, punch_score: 87, context_fit: 84, crowd_reaction: "OHHH", next_hook: "熱さでととのえてやるよ", note: "会場の熱気と絡めやすいワード。" },
+      { id: "K", text: "天気予報", routeKey: "天気予報", reading: "てんきよほう", vowels: "e-n-i-o-o-u", role: "PUNCHLINE", rhyme_score: 80, punch_score: 86, context_fit: 85, crowd_reaction: "OHHH", next_hook: "お前の未来は土砂降り確定", note: "外れっぱなしというディスに発展！" },
+      { id: "L", text: "教科書", routeKey: "教科書", reading: "きょうかしょ", vowels: "o-u-a-o", role: "HARD_RHYME", rhyme_score: 86, punch_score: 82, context_fit: 84, crowd_reaction: "OHHH", next_hook: "退屈すぎてみんな寝てるぞ", note: "お堅くて面白みがないという比喩に。" },
+      { id: "M", text: "カレー", routeKey: "カレー", reading: "かれー", vowels: "a-e-e", role: "PUNCHLINE", rhyme_score: 75, punch_score: 85, context_fit: 82, crowd_reaction: "OHHH", next_hook: "甘口すぎて刺激ゼロだ", note: "辛口・甘口の比喩がウケやすい。" },
+      { id: "N", text: "映画", routeKey: "映画", reading: "えいが", vowels: "e-i-a", role: "PUNCHLINE", rhyme_score: 74, punch_score: 83, context_fit: 84, crowd_reaction: "OHHH", next_hook: "開始5分で退席レベルの出来", note: "エンタメの文脈で綺麗に返せる。" },
+      { id: "O", text: "時計", routeKey: "時計", reading: "とけい", vowels: "o-e-i", role: "HARD_RHYME", rhyme_score: 85, punch_score: 84, context_fit: 86, crowd_reaction: "OHHH", next_hook: "針が止まってる時代遅れ", note: "時間切れ・遅れというディスに最強。" },
+      { id: "P", text: "信号", routeKey: "信号", reading: "しんごう", vowels: "i-n-o-u", role: "HARD_RHYME", rhyme_score: 86, punch_score: 85, context_fit: 84, crowd_reaction: "OHHH", next_hook: "赤信号でずっと止まってろ", note: "進行・ストップの比喩に強い。" }
+    ];
+
+    const BRANCH_ROUTES = {
+      "冷蔵庫": [
+        { bar_number: 2, setup_line: "中身の熱が冷めた", target_keyword: "冷蔵庫", target_vowels: "e-i-o-u-o", choices: [
+          { id: "A", text: "冷凍庫", reading: "れいとうこ", vowels: "e-i-o-u-o", role: "HARD_RHYME", rhyme_score: 98, punch_score: 78, context_fit: 88, crowd_reaction: "SICK", next_hook: "カチコチに凍ったまま退場だ", note: "母音完全一致のガチ韻！" },
+          { id: "B", text: "賞味期限", reading: "しょうみきげん", vowels: "o-u-i-i-e-n", role: "PUNCHLINE", rhyme_score: 52, punch_score: 96, context_fit: 94, crowd_reaction: "SICK", next_hook: "とっくに腐ってるそのスタイル", note: "冷蔵庫からの鋭いカウンター！", nextBar: {
+            setup_line: "俺に勝とうなんてまさに", choices: [
+              { id: "B1", text: "正気じゃねえ", reading: "しょうきじゃねえ", vowels: "o-u-i-a-e-e", role: "HARD_RHYME", rhyme_score: 94, punch_score: 95, context_fit: 94, crowd_reaction: "SICK", next_hook: "目覚ませよ今すぐ", note: "「賞味期限」からの鋭い韻＋アンサー！" },
+              { id: "B2", text: "勝機なし", reading: "しょうきなし", vowels: "o-u-i-a-i", role: "PUNCHLINE", rhyme_score: 72, punch_score: 90, context_fit: 92, crowd_reaction: "OHHH", next_hook: "勝ち目ゼロだな", note: "頭韻＋意味◎の返し！" },
+              { id: "B3", text: "葬儀場", reading: "そうぎじょう", vowels: "o-u-i-o-u", role: "WEAK", rhyme_score: 68, punch_score: 25, context_fit: 30, crowd_reaction: "HMM", next_hook: "ちょっと暗すぎだろ", note: "響きは近いが文脈がズレている" },
+              { id: "B4", text: "氷点下", reading: "ひょうてんか", vowels: "o-u-e-a", role: "MISS", rhyme_score: 18, punch_score: 20, context_fit: 35, crowd_reaction: "BOOO", next_hook: "前の韻から離れちまった", note: "前の言葉の韻を踏めていない" }
+            ]
+          }},
+          { id: "C", text: "製造所", reading: "せいぞうしょ", vowels: "e-i-o-u-o", role: "WEAK", rhyme_score: 82, punch_score: 25, context_fit: 35, crowd_reaction: "HMM", next_hook: "どこで作られたか知らないけど", note: "響きは近いが意味の繋がりが薄い" },
+          { id: "D", text: "電子レンジ", reading: "でんしれんじ", vowels: "e-i-e-i", role: "MISS", rhyme_score: 12, punch_score: 10, context_fit: 12, crowd_reaction: "BOOO", next_hook: "ちょっと何言ってるか不明", note: "韻も流れもチグハグ" }
+        ]},
+        { bar_number: 3, setup_line: "もうとっくに過ぎた", target_keyword: "冷凍庫", target_vowels: "e-i-o-u-o", choices: [
+          { id: "A", text: "敬老も", reading: "けいろうも", vowels: "e-i-o-u-o", role: "HARD_RHYME", rhyme_score: 94, punch_score: 55, context_fit: 65, crowd_reaction: "OHHH", next_hook: "年寄り扱いしてやるよ", note: "母音 e-i-o-u-o でガチ韻！" },
+          { id: "B", text: "氷点下", reading: "ひょうてんか", vowels: "o-u-e-a", role: "PUNCHLINE", rhyme_score: 48, punch_score: 94, context_fit: 92, crowd_reaction: "SICK", next_hook: "会場ごと冷え切っちまった", note: "冷えたスキルへの鋭い比喩！" },
+          { id: "C", text: "冷蔵室", reading: "れいぞうしつ", vowels: "e-i-o-u-i-u", role: "WEAK", rhyme_score: 45, punch_score: 28, context_fit: 45, crowd_reaction: "HMM", next_hook: "まだ普通の温度だな", note: "関連はあるが少し弱い" },
+          { id: "D", text: "野菜室", reading: "やさいしつ", vowels: "a-a-i-i-u", role: "MISS", rhyme_score: 10, punch_score: 12, context_fit: 20, crowd_reaction: "BOOO", next_hook: "急に野菜の話されても", note: "パンチ不足" }
+        ]},
+        { bar_number: 4, setup_line: "俺のラップで会場を", target_keyword: "冷凍庫", target_vowels: "e-i-o-u-o", choices: [
+          { id: "A", text: "閉めて帰れ", reading: "しめてかえれ", vowels: "i-e-e-a-e-e", role: "HARD_RHYME", rhyme_score: 76, punch_score: 88, context_fit: 85, crowd_reaction: "OHHH", next_hook: "扉を閉めてそのまま帰れ", note: "勢いよく追い払う締め！" },
+          { id: "B", text: "凍らせる", reading: "こおらせる", vowels: "o-o-a-e-u", role: "PUNCHLINE", rhyme_score: 50, punch_score: 96, context_fit: 95, crowd_reaction: "SICK", next_hook: "今夜の勝者は俺で確定だ", note: "冷蔵庫ルートを綺麗に回収するオチ！" },
+          { id: "C", text: "解凍する", reading: "かいとうする", vowels: "a-i-o-u-u-u", role: "WEAK", rhyme_score: 42, punch_score: 38, context_fit: 55, crowd_reaction: "HMM", next_hook: "まだ解凍中なのか？", note: "惜しいが決め台詞としては少し弱い" },
+          { id: "D", text: "おやすみ", reading: "おやすみ", vowels: "o-a-u-i", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 15, crowd_reaction: "BOOO", next_hook: "オチで寝ちまったな", note: "締めで優しすぎて空回り" }
+        ]}
+      ],
+      "伝説": [
+        { bar_number: 2, setup_line: "お前のスタイルはまるで", target_keyword: "伝説", target_vowels: "e-e-u", choices: [
+          { id: "A", text: "面接", reading: "めんせつ", vowels: "e-e-u", role: "HARD_RHYME", rhyme_score: 95, punch_score: 65, context_fit: 78, crowd_reaction: "OHHH", next_hook: "緊張して声震えてる", note: "母音 e-e-u のガチ韻！" },
+          { id: "B", text: "低レベル", reading: "ていれべる", vowels: "e-i-e-e-u", role: "PUNCHLINE", rhyme_score: 60, punch_score: 95, context_fit: 92, crowd_reaction: "SICK", next_hook: "客も全員帰っちまう", note: "語尾の e-e-u も踏みつつ痛烈にディス！" },
+          { id: "C", text: "季節", reading: "きせつ", vowels: "i-e-u", role: "WEAK", rhyme_score: 45, punch_score: 22, context_fit: 30, crowd_reaction: "HMM", next_hook: "まあ普通に過ぎてく", note: "少し韻が欠けていて意味も薄い" },
+          { id: "D", text: "みかん", reading: "みかん", vowels: "i-a-n", role: "MISS", rhyme_score: 8, punch_score: 5, context_fit: 8, crowd_reaction: "BOOO", next_hook: "ちょっと何言ってるか不明", note: "韻も脈絡も崩壊" }
+        ]},
+        { bar_number: 3, setup_line: "俺の言葉には宿る", target_keyword: "伝説", target_vowels: "e-e-u", choices: [
+          { id: "A", text: "情熱", reading: "じょうねつ", vowels: "o-u-e-u", role: "HARD_RHYME", rhyme_score: 92, punch_score: 80, context_fit: 88, crowd_reaction: "SICK", next_hook: "熱量で差が歴然だ", note: "e-u で固く踏んで勢い◎！" },
+          { id: "B", text: "強烈", reading: "きょうれつ", vowels: "o-u-e-u", role: "PUNCHLINE", rhyme_score: 85, punch_score: 90, context_fit: 90, crowd_reaction: "OHHH", next_hook: "一発でKOしてやる", note: "韻とパンチラインの両立！" },
+          { id: "C", text: "連結", reading: "れんけつ", vowels: "e-n-e-u", role: "WEAK", rhyme_score: 70, punch_score: 20, context_fit: 30, crowd_reaction: "HMM", next_hook: "文脈が不自然に繋がったな", note: "韻は近いが文脈が弱い" },
+          { id: "D", text: "カーテン", reading: "かーてん", vowels: "a-e-n", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 10, crowd_reaction: "BOOO", next_hook: "カーテン閉めて寝てろ", note: "無関係" }
+        ]},
+        { bar_number: 4, setup_line: "今夜この場で下す", target_keyword: "伝説", target_vowels: "e-e-u", choices: [
+          { id: "A", text: "全滅だ", reading: "ぜんめつだ", vowels: "e-n-e-u-a", role: "HARD_RHYME", rhyme_score: 94, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "完全に勝ち誇ってるぞ", note: "韻＋決め台詞の最強オチ！" },
+          { id: "B", text: "決着を", reading: "けっちゃくを", vowels: "e-a-u-o", role: "PUNCHLINE", rhyme_score: 48, punch_score: 95, context_fit: 96, crowd_reaction: "SICK", next_hook: "決着つけるのは俺の方だ", note: "堂々とした締めのオチ！" },
+          { id: "C", text: "建設を", reading: "けんせつを", vowels: "e-n-e-u-o", role: "WEAK", rhyme_score: 72, punch_score: 20, context_fit: 28, crowd_reaction: "HMM", next_hook: "何を建てようとしてるんだ", note: "無理やり韻に寄せている" },
+          { id: "D", text: "また今度", reading: "またこんど", vowels: "a-a-o-n-o", role: "MISS", rhyme_score: 8, punch_score: 5, context_fit: 10, crowd_reaction: "BOOO", next_hook: "締めで逃げ出したな", note: "バトル放棄のハズレ" }
+        ]}
+      ],
+      "宇宙船": [
+        { bar_number: 2, setup_line: "地球じゃ狭すぎ俺の", target_keyword: "宇宙船", target_vowels: "u-u-e-n", choices: [
+          { id: "A", text: "空中戦", reading: "くうちゅうせん", vowels: "u-u-e-n", role: "HARD_RHYME", rhyme_score: 98, punch_score: 84, context_fit: 92, crowd_reaction: "SICK", next_hook: "高みからのディスが刺さる", note: "u-u-e-n 完全一致！" },
+          { id: "B", text: "急上昇", reading: "きゅうじょうしょう", vowels: "u-u-o-u-o-u", role: "PUNCHLINE", rhyme_score: 54, punch_score: 94, context_fit: 92, crowd_reaction: "OHHH", next_hook: "勢いだけは認めてやるよ", note: "スケール感が最高！" },
+          { id: "C", text: "注文書", reading: "ちゅうもんしょ", vowels: "u-u-o-n-o", role: "WEAK", rhyme_score: 48, punch_score: 22, context_fit: 28, crowd_reaction: "HMM", next_hook: "何の注文をしてるんだ", note: "響きは近いが意味が謎" },
+          { id: "D", text: "おにぎり", reading: "おにぎり", vowels: "o-i-i-i", role: "MISS", rhyme_score: 6, punch_score: 5, context_fit: 8, crowd_reaction: "BOOO", next_hook: "腹でも減ってるのか", note: "脈絡ゼロ" }
+        ]},
+        { bar_number: 3, setup_line: "お前のレベルはただの", target_keyword: "宇宙船", target_vowels: "u-u-e-n", choices: [
+          { id: "A", text: "抽選券", reading: "ちゅうせんけん", vowels: "u-u-e-n-e-n", role: "HARD_RHYME", rhyme_score: 88, punch_score: 45, context_fit: 55, crowd_reaction: "OHHH", next_hook: "ハズレのクジでも引いとけ", note: "母音は超固い！" },
+          { id: "B", text: "宇宙塵", reading: "うちゅうじん", vowels: "u-u-i-n", role: "PUNCHLINE", rhyme_score: 65, punch_score: 96, context_fit: 95, crowd_reaction: "SICK", next_hook: "チリみたいに吹き飛ばすぞ", note: "宇宙船の文脈で最強の返し！" },
+          { id: "C", text: "中級者", reading: "ちゅうきゅうしゃ", vowels: "u-u-u-u-a", role: "WEAK", rhyme_score: 50, punch_score: 40, context_fit: 60, crowd_reaction: "HMM", next_hook: "ディスにしては中途半端", note: "惜しい、もう一撃欲しい" },
+          { id: "D", text: "バナナ", reading: "ばなな", vowels: "a-a-a", role: "MISS", rhyme_score: 5, punch_score: 5, context_fit: 5, crowd_reaction: "BOOO", next_hook: "サルじゃあるまいし", note: "無関係" }
+        ]},
+        { bar_number: 4, setup_line: "光速でぶっちぎる", target_keyword: "宇宙船", target_vowels: "u-u-e-n", choices: [
+          { id: "A", text: "流星群", reading: "りゅうせいぐん", vowels: "u-u-e-i-u-n", role: "HARD_RHYME", rhyme_score: 86, punch_score: 84, context_fit: 88, crowd_reaction: "OHHH", next_hook: "流れ星みたいに消えろよ", note: "響きとスケールが◎！" },
+          { id: "B", text: "銀河系", reading: "ぎんがけい", vowels: "i-n-a-e-i", role: "PUNCHLINE", rhyme_score: 45, punch_score: 96, context_fit: 94, crowd_reaction: "SICK", next_hook: "宇宙規模の決め台詞だ", note: "宇宙規模の最強オチ！" },
+          { id: "C", text: "通信線", reading: "つうしんせん", vowels: "u-u-i-n-e-n", role: "WEAK", rhyme_score: 72, punch_score: 24, context_fit: 32, crowd_reaction: "HMM", next_hook: "回線が切れちまうぞ", note: "韻は近いがオチが弱い" },
+          { id: "D", text: "じゃあね", reading: "じゃあね", vowels: "a-a-e", role: "MISS", rhyme_score: 6, punch_score: 5, context_fit: 10, crowd_reaction: "BOOO", next_hook: "勝手に帰っちまうのか", note: "オチとして弱すぎる" }
+        ]}
+      ],
+      "コンビニ": [
+        { bar_number: 2, setup_line: "いつでも買える安い", target_keyword: "コンビニ", target_vowels: "o-i-i", choices: [
+          { id: "A", text: "おにぎり", reading: "おにぎり", vowels: "o-i-i-i", role: "HARD_RHYME", rhyme_score: 92, punch_score: 72, context_fit: 86, crowd_reaction: "OHHH", next_hook: "中身のない言葉じゃ腹も満たない", note: "コンビニの文脈＋母音 o-i-i-i で綺麗に韻！" },
+          { id: "B", text: "ゴミ引き", reading: "ごみひき", vowels: "o-i-i-i", role: "PUNCHLINE", rhyme_score: 90, punch_score: 88, context_fit: 84, crowd_reaction: "SICK", next_hook: "安売りラップは袋に入れて捨てとけ", note: "踏めていてディスも強い！" },
+          { id: "C", text: "商品棚", reading: "しょうひんだな", vowels: "o-u-i-n-a-a", role: "WEAK", rhyme_score: 35, punch_score: 28, context_fit: 55, crowd_reaction: "HMM", next_hook: "ただ並べてるだけじゃ売れないぜ", note: "関連はあるが韻もパンチも弱い" },
+          { id: "D", text: "電子レンジ", reading: "でんしれんじ", vowels: "e-n-i-e-n-i", role: "MISS", rhyme_score: 12, punch_score: 10, context_fit: 30, crowd_reaction: "BOOO", next_hook: "温める前に言葉が冷めてる", note: "韻から外れてパンチ不足" }
+        ]},
+        { bar_number: 3, setup_line: "深夜の客さえ逃げる", target_keyword: "コンビニ", target_vowels: "o-i-i", choices: [
+          { id: "A", text: "音質", reading: "おんしつ", vowels: "o-n-i-u", role: "HARD_RHYME", rhyme_score: 78, punch_score: 80, context_fit: 82, crowd_reaction: "OHHH", next_hook: "割れたマイクじゃ客も帰る", note: "近い響きでビートに乗せやすい" },
+          { id: "B", text: "賞味期限切れ", reading: "しょうみきげんぎれ", vowels: "o-u-i-i-e-n-i-e", role: "PUNCHLINE", rhyme_score: 52, punch_score: 95, context_fit: 94, crowd_reaction: "SICK", next_hook: "とっくに値引きシール貼られてる", note: "コンビニの文脈で痛烈なカウンター！" },
+          { id: "C", text: "レジ袋", reading: "れじぶくろ", vowels: "e-i-u-u-o", role: "WEAK", rhyme_score: 20, punch_score: 28, context_fit: 45, crowd_reaction: "HMM", next_hook: "有料レベルの薄い言葉だ", note: "ちょっと弱め" },
+          { id: "D", text: "ポイントカード", reading: "ぽいんとかーど", vowels: "o-i-n-o-a-a-o", role: "MISS", rhyme_score: 10, punch_score: 12, context_fit: 20, crowd_reaction: "BOOO", next_hook: "何のポイントも貯まってない", note: "語尾の響きも勢いもズレてる" }
+        ]},
+        { bar_number: 4, setup_line: "今夜この店を閉める", target_keyword: "コンビニ", target_vowels: "o-i-i", choices: [
+          { id: "A", text: "秒引き", reading: "びょうびき", vowels: "o-u-i-i", role: "HARD_RHYME", rhyme_score: 90, punch_score: 82, context_fit: 84, crowd_reaction: "OHHH", next_hook: "一瞬で売り切れにしてやるよ", note: "語尾 o-i-i で綺麗に締め！" },
+          { id: "B", text: "営業終了", reading: "えいぎょうしゅうりょう", vowels: "e-i-o-u-u-u-o-u", role: "PUNCHLINE", rhyme_score: 48, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "シャッター下ろしてそのまま帰れ", note: "コンビニルートを回収する完璧なオチ！" },
+          { id: "C", text: "またご来店", reading: "またごらいてん", vowels: "a-a-o-a-i-e-n", role: "WEAK", rhyme_score: 18, punch_score: 22, context_fit: 42, crowd_reaction: "HMM", next_hook: "丁寧すぎてバトルにならない", note: "優しすぎて締まらない" },
+          { id: "D", text: "唐揚げ", reading: "からあげ", vowels: "a-a-a-e", role: "MISS", rhyme_score: 8, punch_score: 8, context_fit: 15, crowd_reaction: "BOOO", next_hook: "急に飯の話されても困る", note: "脈絡ゼロ" }
+        ]}
+      ],
+      "ラーメン": [
+        { bar_number: 2, setup_line: "伸びきったフロウはまるで", target_keyword: "ラーメン", target_vowels: "a-e-n", choices: [
+          { id: "A", text: "冷麺", reading: "れいめん", vowels: "e-i-e-n", role: "HARD_RHYME", rhyme_score: 88, punch_score: 76, context_fit: 88, crowd_reaction: "OHHH", next_hook: "スープも客も冷めきってる", note: "麺繋がり＋語尾 e-n で踏みやすい！" },
+          { id: "B", text: "完全敗北", reading: "かんぜんはいぼく", vowels: "a-n-e-n-a-i-o-u", role: "PUNCHLINE", rhyme_score: 52, punch_score: 92, context_fit: 88, crowd_reaction: "SICK", next_hook: "味もパンチもゼロだな", note: "ストレートに刺さる一言！" },
+          { id: "C", text: "チャーシュー", reading: "ちゃーしゅー", vowels: "a-a-u-u", role: "WEAK", rhyme_score: 18, punch_score: 25, context_fit: 45, crowd_reaction: "HMM", next_hook: "具材だけ並べて誤魔化すな", note: "韻を踏めていない" },
+          { id: "D", text: "割り箸", reading: "わりばし", vowels: "a-i-a-i", role: "MISS", rhyme_score: 10, punch_score: 10, context_fit: 20, crowd_reaction: "BOOO", next_hook: "綺麗に割れてないフロウだ", note: "ディスが弱い" }
+        ]},
+        { bar_number: 3, setup_line: "俺のスキルはまるで", target_keyword: "ラーメン", target_vowels: "a-e-n", choices: [
+          { id: "A", text: "満点", reading: "まんてん", vowels: "a-n-e-n", role: "HARD_RHYME", rhyme_score: 96, punch_score: 86, context_fit: 92, crowd_reaction: "SICK", next_hook: "客全員から高評価だ", note: "母音 a-n-e-n でガチ韻＋文脈◎！" },
+          { id: "B", text: "大回転", reading: "だいかいてん", vowels: "a-i-a-i-e-n", role: "PUNCHLINE", rhyme_score: 80, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "会場の空気を全部回す", note: "語尾の e-n も踏みつつ勢い◎！" },
+          { id: "C", text: "レンゲ", reading: "れんげ", vowels: "e-n-e", role: "WEAK", rhyme_score: 30, punch_score: 20, context_fit: 35, crowd_reaction: "HMM", next_hook: "スープをすくうだけじゃ勝てない", note: "インパクト不足" },
+          { id: "D", text: "ごちそうさま", reading: "ごちそうさま", vowels: "o-i-o-u-a-a", role: "MISS", rhyme_score: 8, punch_score: 10, context_fit: 18, crowd_reaction: "BOOO", next_hook: "まだ食べ終わってないぞ", note: "タイミングが早い" }
+        ]},
+        { bar_number: 4, setup_line: "今夜この場で決める", target_keyword: "ラーメン", target_vowels: "a-e-n", choices: [
+          { id: "A", text: "断言", reading: "だんげん", vowels: "a-n-e-n", role: "HARD_RHYME", rhyme_score: 96, punch_score: 88, context_fit: 92, crowd_reaction: "SICK", next_hook: "勝者は俺だと今ここで言い切る", note: "母音一致の気持ちいい締め！" },
+          { id: "B", text: "替え玉なし", reading: "かえだまなし", vowels: "a-e-a-a-a-i", role: "PUNCHLINE", rhyme_score: 48, punch_score: 96, context_fit: 95, crowd_reaction: "SICK", next_hook: "もうおかわりはできないぜ", note: "ラーメンルート完璧回収のオチ！" },
+          { id: "C", text: "閉店時間", reading: "へいてんじかん", vowels: "e-i-e-n-i-a-n", role: "WEAK", rhyme_score: 40, punch_score: 45, context_fit: 65, crowd_reaction: "HMM", next_hook: "ちょっと地味な締めだな", note: "悪くないが一押し足りない" },
+          { id: "D", text: "ナルト", reading: "なると", vowels: "a-u-o", role: "MISS", rhyme_score: 6, punch_score: 8, context_fit: 12, crowd_reaction: "BOOO", next_hook: "最後に何を言ってるんだ", note: "ハズレ枠" }
+        ]}
+      ],
+      "ゲーセン": [
+        { bar_number: 2, setup_line: "ワンコインで終わるお前は", target_keyword: "ゲーセン", target_vowels: "e-e-n", choices: [
+          { id: "A", text: "停電", reading: "ていでん", vowels: "e-i-e-n", role: "HARD_RHYME", rhyme_score: 94, punch_score: 84, context_fit: 88, crowd_reaction: "SICK", next_hook: "画面が真っ暗で即終了だ", note: "語尾 e-n＋ゲーセンの文脈◎！" },
+          { id: "B", text: "コンティニュー不可", reading: "こんてぃにゅーふか", vowels: "o-n-e-i-u-u-a", role: "PUNCHLINE", rhyme_score: 45, punch_score: 95, context_fit: 96, crowd_reaction: "SICK", next_hook: "100円入れてももう勝てない", note: "ゲーム比喩で刺さりまくり！" },
+          { id: "C", text: "クレーン", reading: "くれーん", vowels: "u-e-e-n", role: "WEAK", rhyme_score: 80, punch_score: 24, context_fit: 36, crowd_reaction: "HMM", next_hook: "何も掴めてないじゃないか", note: "韻は近いがディスが弱い" },
+          { id: "D", text: "メダル", reading: "めだる", vowels: "e-a-u", role: "MISS", rhyme_score: 10, punch_score: 12, context_fit: 24, crowd_reaction: "BOOO", next_hook: "ジャラジャラうるさいだけ", note: "韻を踏めていない" }
+        ]},
+        { bar_number: 3, setup_line: "俺のコンボは止まらない", target_keyword: "ゲーセン", target_vowels: "e-e-n", choices: [
+          { id: "A", text: "連戦", reading: "れんせん", vowels: "e-n-e-n", role: "HARD_RHYME", rhyme_score: 96, punch_score: 88, context_fit: 94, crowd_reaction: "SICK", next_hook: "何度来ても俺の勝ちだ", note: "ゲーセンの文脈で母音バッチリ！" },
+          { id: "B", text: "ハイスコア更新", reading: "はいすこあこうしん", vowels: "a-i-u-o-a-o-u-i-n", role: "PUNCHLINE", rhyme_score: 42, punch_score: 94, context_fit: 95, crowd_reaction: "OHHH", next_hook: "記録を塗り替えて見せる", note: "王者の余裕を感じるパンチライン！" },
+          { id: "C", text: "両替機", reading: "りょうがえき", vowels: "o-u-a-e-i", role: "WEAK", rhyme_score: 18, punch_score: 22, context_fit: 40, crowd_reaction: "HMM", next_hook: "小銭に崩してる場合か", note: "流れが少し止まった" },
+          { id: "D", text: "お財布", reading: "おさいふ", vowels: "o-a-i-u", role: "MISS", rhyme_score: 8, punch_score: 6, context_fit: 15, crowd_reaction: "BOOO", next_hook: "現実に戻っちまったな", note: "脈絡ゼロ" }
+        ]},
+        { bar_number: 4, setup_line: "お前の画面に映るのは", target_keyword: "ゲーセン", target_vowels: "e-e-n", choices: [
+          { id: "A", text: "全滅", reading: "ぜんめつ", vowels: "e-n-e-u", role: "HARD_RHYME", rhyme_score: 86, punch_score: 90, context_fit: 92, crowd_reaction: "SICK", next_hook: "一瞬でHPゼロだ", note: "力強い韻と締め！" },
+          { id: "B", text: "ゲームオーバー", reading: "げーむおーばー", vowels: "e-e-u-o-o-a-a", role: "PUNCHLINE", rhyme_score: 45, punch_score: 97, context_fit: 98, crowd_reaction: "SICK", next_hook: "席を立って次の人に譲れ", note: "ゲーセンルートの最強オチ！" },
+          { id: "C", text: "体験版", reading: "たいけんばん", vowels: "a-i-e-n-a-n", role: "WEAK", rhyme_score: 40, punch_score: 42, context_fit: 55, crowd_reaction: "HMM", next_hook: "本編に入る前に終わりか", note: "まずまずだが惜しい" },
+          { id: "D", text: "また明日", reading: "またあした", vowels: "a-a-a-i-a", role: "MISS", rhyme_score: 6, punch_score: 8, context_fit: 12, crowd_reaction: "BOOO", next_hook: "締めで気が抜けたな", note: "弱すぎる" }
+        ]}
+      ],
+      "スマホ": [
+        { bar_number: 2, setup_line: "充電切れのお前はまるで", target_keyword: "スマホ", target_vowels: "u-a-o", choices: [
+          { id: "A", text: "砂ぼこり", reading: "すなぼこり", vowels: "u-a-o-o-i", role: "HARD_RHYME", rhyme_score: 82, punch_score: 76, context_fit: 82, crowd_reaction: "OHHH", next_hook: "乾ききって誰も触らない", note: "頭韻 u-a-o が気持ちいい！" },
+          { id: "B", text: "画面割れ", reading: "がめんわれ", vowels: "a-e-n-a-e", role: "PUNCHLINE", rhyme_score: 42, punch_score: 94, context_fit: 95, crowd_reaction: "SICK", next_hook: "ボロボロのスキルじゃ見づらいぜ", note: "スマホの痛烈なディス！" },
+          { id: "C", text: "充電器", reading: "じゅうでんき", vowels: "u-u-e-n-i", role: "WEAK", rhyme_score: 28, punch_score: 25, context_fit: 42, crowd_reaction: "HMM", next_hook: "繋ぎ直しても無理がある", note: "少し弱い" },
+          { id: "D", text: "手帳型", reading: "てちょうがた", vowels: "e-o-u-a-a", role: "MISS", rhyme_score: 12, punch_score: 10, context_fit: 20, crowd_reaction: "BOOO", next_hook: "ケースの話はしてないぞ", note: "意味不明" }
+        ]},
+        { bar_number: 3, setup_line: "俺の言葉は一瞬で", target_keyword: "スマホ", target_vowels: "u-a-o", choices: [
+          { id: "A", text: "電波塔", reading: "でんぱとう", vowels: "e-n-a-o-u", role: "HARD_RHYME", rhyme_score: 78, punch_score: 84, context_fit: 88, crowd_reaction: "OHHH", next_hook: "会場の隅までバリバリ届く", note: "スマホの文脈＋母音 a-o で◎！" },
+          { id: "B", text: "通知が鳴り止まない", reading: "つうちがなりやまない", vowels: "u-u-i-a-a-i-a-a-a-i", role: "PUNCHLINE", rhyme_score: 40, punch_score: 95, context_fit: 94, crowd_reaction: "SICK", next_hook: "バズるレベルで刺さってる", note: "現代っぽい最高の比喩！" },
+          { id: "C", text: "機内モード", reading: "きないもーど", vowels: "i-a-i-o-o-o", role: "WEAK", rhyme_score: 22, punch_score: 30, context_fit: 45, crowd_reaction: "HMM", next_hook: "お前の方こそ圏外だぞ", note: "惜しい" },
+          { id: "D", text: "待受画面", reading: "まちうけがめん", vowels: "a-i-u-e-a-e-n", role: "MISS", rhyme_score: 10, punch_score: 12, context_fit: 18, crowd_reaction: "BOOO", next_hook: "地味すぎてスルーされる", note: "弱い" }
+        ]},
+        { bar_number: 4, setup_line: "今夜お前をこの場で", target_keyword: "スマホ", target_vowels: "u-a-o", choices: [
+          { id: "A", text: "奪うぞ", reading: "うばうぞ", vowels: "u-a-u-o", role: "HARD_RHYME", rhyme_score: 86, punch_score: 88, context_fit: 90, crowd_reaction: "OHHH", next_hook: "主役の座もマイクも頂く", note: "u-a-o の響きで綺麗に締め！" },
+          { id: "B", text: "強制初期化", reading: "きょうせいしょきか", vowels: "o-u-e-i-o-i-a", role: "PUNCHLINE", rhyme_score: 42, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "データごと全部消し去るぜ", note: "スマホルートの完璧なオチ！" },
+          { id: "C", text: "マナーモード", reading: "まなーもーど", vowels: "a-a-a-o-o-o", role: "WEAK", rhyme_score: 24, punch_score: 40, context_fit: 55, crowd_reaction: "HMM", next_hook: "静かにしてろってことか", note: "悪くないが一押し足りない" },
+          { id: "D", text: "スクショ", reading: "すくしょ", vowels: "u-u-o", role: "MISS", rhyme_score: 18, punch_score: 10, context_fit: 20, crowd_reaction: "BOOO", next_hook: "記念撮影してる場合か", note: "オチが弱い" }
+        ]}
+      ],
+      "新幹線": [
+        { bar_number: 2, setup_line: "スピードで置いてく俺は", target_keyword: "新幹線", target_vowels: "i-n-a-n-e-n", choices: [
+          { id: "A", text: "機関車", reading: "きかんしゃ", vowels: "i-a-n-a", role: "WEAK", rhyme_score: 45, punch_score: 35, context_fit: 50, crowd_reaction: "HMM", next_hook: "煙ばっかりで遅いぞ", note: "ちょっと時代が古い" },
+          { id: "B", text: "銀盤線", reading: "ぎんばんせん", vowels: "i-n-a-n-e-n", role: "HARD_RHYME", rhyme_score: 98, punch_score: 82, context_fit: 84, crowd_reaction: "SICK", next_hook: "ノンストップで駆け抜ける", note: "i-n-a-n-e-n 完全一致のガチ韻！" },
+          { id: "C", text: "各駅停車", reading: "かくえきていしゃ", vowels: "a-u-e-i-e-i-a", role: "PUNCHLINE", rhyme_score: 48, punch_score: 94, context_fit: 95, crowd_reaction: "SICK", next_hook: "お前とはスピードが違うんだよ", note: "新幹線への最高の対比パンチ！" },
+          { id: "D", text: "駅弁", reading: "えきべん", vowels: "e-i-e-n", role: "MISS", rhyme_score: 35, punch_score: 10, context_fit: 18, crowd_reaction: "BOOO", next_hook: "旅の気分に浸ってる場合か", note: "弱すぎる" }
+        ]},
+        { bar_number: 3, setup_line: "お前のラップはいつも", target_keyword: "新幹線", target_vowels: "i-n-a-n-e-n", choices: [
+          { id: "A", text: "審判戦", reading: "しんぱんせん", vowels: "i-n-a-n-e-n", role: "HARD_RHYME", rhyme_score: 98, punch_score: 86, context_fit: 88, crowd_reaction: "SICK", next_hook: "判定待たずに決着だ", note: "完全一致の気持ちいいガチ韻！" },
+          { id: "B", text: "遅延確定", reading: "ちえんかくてい", vowels: "i-e-n-a-u-e-i", role: "PUNCHLINE", rhyme_score: 44, punch_score: 95, context_fit: 95, crowd_reaction: "SICK", next_hook: "ビートにもずっと遅れてる", note: "電車比喩でビートズレを刺す！" },
+          { id: "C", text: "指定席", reading: "していせき", vowels: "i-e-i-e-i", role: "WEAK", rhyme_score: 25, punch_score: 26, context_fit: 45, crowd_reaction: "HMM", next_hook: "座ってないで立って戦え", note: "響きが噛み合わない" },
+          { id: "D", text: "切符", reading: "きっぷ", vowels: "i-u", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 18, crowd_reaction: "BOOO", next_hook: "改札から出直してこい", note: "短いし弱い" }
+        ]},
+        { bar_number: 4, setup_line: "終点までぶっちぎる", target_keyword: "新幹線", target_vowels: "i-n-a-n-e-n", choices: [
+          { id: "A", text: "一番線", reading: "いちばんせん", vowels: "i-i-a-n-e-n", role: "HARD_RHYME", rhyme_score: 95, punch_score: 90, context_fit: 94, crowd_reaction: "SICK", next_hook: "王者のレールを走り抜ける", note: "韻も文脈も完璧なオチ！" },
+          { id: "B", text: "途中下車しろ", reading: "とちゅうげしゃしろ", vowels: "o-u-u-e-a-i-o", role: "PUNCHLINE", rhyme_score: 42, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "ここで降りて帰る時間だ", note: "新幹線ルートを回収する決め台詞！" },
+          { id: "C", text: "乗り換え", reading: "のりかえ", vowels: "o-i-a-e", role: "WEAK", rhyme_score: 18, punch_score: 25, context_fit: 45, crowd_reaction: "HMM", next_hook: "途中で別の路線に行くのか", note: "ちょっと弱い" },
+          { id: "D", text: "富士山", reading: "ふじさん", vowels: "u-i-a-n", role: "MISS", rhyme_score: 10, punch_score: 10, context_fit: 15, crowd_reaction: "BOOO", next_hook: "車窓の景色見てる場合か", note: "ハズレ枠" }
+        ]}
+      ],
+      "カラオケ": [
+        { bar_number: 2, setup_line: "マイク握ってもまるで", target_keyword: "カラオケ", target_vowels: "a-a-o-e", choices: [
+          { id: "A", text: "腹踊り", reading: "はらおどり", vowels: "a-a-o-o-i", role: "HARD_RHYME", rhyme_score: 82, punch_score: 76, context_fit: 82, crowd_reaction: "OHHH", next_hook: "宴会芸レベルじゃ勝てない", note: "頭韻 a-a-o がよく響く！" },
+          { id: "B", text: "音程迷子", reading: "おんていまいご", vowels: "o-n-e-i-a-i-o", role: "PUNCHLINE", rhyme_score: 40, punch_score: 94, context_fit: 94, crowd_reaction: "SICK", next_hook: "機械にもズレてるって怒られる", note: "カラオケの文脈で痛烈！" },
+          { id: "C", text: "デンモク", reading: "でんもく", vowels: "e-n-o-u", role: "WEAK", rhyme_score: 18, punch_score: 24, context_fit: 40, crowd_reaction: "HMM", next_hook: "曲を選ぶだけで時間切れ", note: "少し弱い" },
+          { id: "D", text: "ポテト", reading: "ぽてと", vowels: "o-e-o", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 16, crowd_reaction: "BOOO", next_hook: "つまみだけ食って帰るのか", note: "脈絡ゼロ" }
+        ]},
+        { bar_number: 3, setup_line: "採点機能じゃお前は", target_keyword: "カラオケ", target_vowels: "a-a-o-e", choices: [
+          { id: "A", text: "赤点だ", reading: "あかてんだ", vowels: "a-a-e-n-a", role: "HARD_RHYME", rhyme_score: 78, punch_score: 88, context_fit: 92, crowd_reaction: "OHHH", next_hook: "追試どころか退学レベル", note: "頭韻＋意味がピッタリ！" },
+          { id: "B", text: "即演奏停止", reading: "そくえんそうていし", vowels: "o-u-e-n-o-u-e-i-i", role: "PUNCHLINE", rhyme_score: 42, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "1番の途中で切られるぞ", note: "カラオケで一番刺さるディス！" },
+          { id: "C", text: "ドリンクバー", reading: "どりんくばー", vowels: "o-i-n-u-a-a", role: "WEAK", rhyme_score: 16, punch_score: 22, context_fit: 36, crowd_reaction: "HMM", next_hook: "喉を潤すだけじゃダメだ", note: "インパクト不足" },
+          { id: "D", text: "タンバリン", reading: "たんばりん", vowels: "a-n-a-i-n", role: "MISS", rhyme_score: 12, punch_score: 14, context_fit: 26, crowd_reaction: "BOOO", next_hook: "盛り上げ役でも中途半端", note: "パンチ不足" }
+        ]},
+        { bar_number: 4, setup_line: "延長なしで今すぐ", target_keyword: "カラオケ", target_vowels: "a-a-o-e", choices: [
+          { id: "A", text: "退場だ", reading: "たいじょうだ", vowels: "a-i-o-u-a", role: "HARD_RHYME", rhyme_score: 74, punch_score: 88, context_fit: 94, crowd_reaction: "OHHH", next_hook: "フロントで会計済ませて帰れ", note: "締めにふさわしい強い一言！" },
+          { id: "B", text: "マイクを置け", reading: "まいくをおけ", vowels: "a-i-u-o-o-e", role: "PUNCHLINE", rhyme_score: 68, punch_score: 96, context_fit: 98, crowd_reaction: "SICK", next_hook: "お前の出番はもう終わりだ", note: "語尾 o-e も踏める最強のオチ！" },
+          { id: "C", text: "お会計", reading: "おかいけい", vowels: "o-a-i-e-i", role: "WEAK", rhyme_score: 28, punch_score: 36, context_fit: 55, crowd_reaction: "HMM", next_hook: "少し事務的な締めだな", note: "悪くないが弱め" },
+          { id: "D", text: "また歌おう", reading: "またうたおう", vowels: "a-a-u-a-o-u", role: "MISS", rhyme_score: 14, punch_score: 10, context_fit: 20, crowd_reaction: "BOOO", next_hook: "仲良く終わってどうすんだ", note: "バトル放棄" }
+        ]}
+      ],
+      "サウナ": [
+        { bar_number: 2, setup_line: "俺の熱気で会場は", target_keyword: "サウナ", target_vowels: "a-u-a", choices: [
+          { id: "A", text: "灼熱だ", reading: "しゃくねつだ", vowels: "a-u-e-u-a", role: "HARD_RHYME", rhyme_score: 82, punch_score: 88, context_fit: 94, crowd_reaction: "OHHH", next_hook: "100度超えの熱いフロウ", note: "a-u / a の響き＋熱さ◎！" },
+          { id: "B", text: "ととのうどころかKO", reading: "ととのうどころかけーおー", vowels: "o-o-o-u-o-o-o-a-e-e-o-o", role: "PUNCHLINE", rhyme_score: 42, punch_score: 96, context_fit: 95, crowd_reaction: "SICK", next_hook: "のぼせて倒れる準備しろ", note: "サウナ語録を使った最高の一撃！" },
+          { id: "C", text: "水風呂", reading: "みずぶろ", vowels: "i-u-u-o", role: "WEAK", rhyme_score: 20, punch_score: 30, context_fit: 48, crowd_reaction: "HMM", next_hook: "急に冷ましちまったな", note: "流れを少し冷やした" },
+          { id: "D", text: "タオル", reading: "たおる", vowels: "a-o-u", role: "MISS", rhyme_score: 14, punch_score: 10, context_fit: 20, crowd_reaction: "BOOO", next_hook: "汗を拭くだけじゃ勝てない", note: "弱い" }
+        ]},
+        { bar_number: 3, setup_line: "お前のラップはまるで", target_keyword: "サウナ", target_vowels: "a-u-a", choices: [
+          { id: "A", text: "はずれだ", reading: "はずれだ", vowels: "a-u-e-a", role: "HARD_RHYME", rhyme_score: 82, punch_score: 82, context_fit: 88, crowd_reaction: "OHHH", next_hook: "温さも味もないハズレ枠", note: "響きが綺麗で刺さりやすい！" },
+          { id: "B", text: "ぬるま湯", reading: "ぬるまゆ", vowels: "u-u-a-u", role: "PUNCHLINE", rhyme_score: 46, punch_score: 94, context_fit: 94, crowd_reaction: "SICK", next_hook: "誰も熱くなれないぜ", note: "熱さの対比で超刺さる！" },
+          { id: "C", text: "外気浴", reading: "がいきよく", vowels: "a-i-i-o-u", role: "WEAK", rhyme_score: 18, punch_score: 28, context_fit: 45, crowd_reaction: "HMM", next_hook: "休んでる場合じゃないぞ", note: "ディスが薄い" },
+          { id: "D", text: "シャンプー", reading: "しゃんぷー", vowels: "a-n-u-u", role: "MISS", rhyme_score: 12, punch_score: 8, context_fit: 16, crowd_reaction: "BOOO", next_hook: "泡になって消えろってことか", note: "ズレている" }
+        ]},
+        { bar_number: 4, setup_line: "限界突破で今夜も", target_keyword: "サウナ", target_vowels: "a-u-a", choices: [
+          { id: "A", text: "勝つんだ", reading: "かつんだ", vowels: "a-u-n-a", role: "HARD_RHYME", rhyme_score: 88, punch_score: 86, context_fit: 92, crowd_reaction: "OHHH", next_hook: "熱量で完全勝利だ", note: "語尾 a-u-a 系で勢いよく締め！" },
+          { id: "B", text: "ととのえる", reading: "ととのえる", vowels: "o-o-o-e-u", role: "PUNCHLINE", rhyme_score: 44, punch_score: 95, context_fit: 96, crowd_reaction: "SICK", next_hook: "会場全体を俺色に染める", note: "サウナルート綺麗に回収！" },
+          { id: "C", text: "休憩中", reading: "きゅうけいちゅう", vowels: "u-u-e-i-u-u", role: "WEAK", rhyme_score: 16, punch_score: 20, context_fit: 35, crowd_reaction: "HMM", next_hook: "オチで休んでどうする", note: "締めが弱い" },
+          { id: "D", text: "牛乳", reading: "ぎゅうにゅう", vowels: "u-u-u-u", role: "MISS", rhyme_score: 10, punch_score: 12, context_fit: 20, crowd_reaction: "BOOO", next_hook: "風呂上がりの気分かよ", note: "ハズレ枠" }
+        ]}
+      ],
+      "天気予報": [
+        { bar_number: 2, setup_line: "お前の勝率はまるで", target_keyword: "天気予報", target_vowels: "e-n-i-o-o-u", choices: [
+          { id: "A", text: "土砂降りだ", reading: "どしゃぶりだ", vowels: "o-a-u-i-a", role: "PUNCHLINE", rhyme_score: 46, punch_score: 94, context_fit: 96, crowd_reaction: "SICK", next_hook: "傘も差せないくらいボロボロ", note: "天気の文脈で痛烈な比喩！" },
+          { id: "B", text: "元気ゼロ", reading: "げんきぜろ", vowels: "e-n-i-e-o", role: "HARD_RHYME", rhyme_score: 86, punch_score: 86, context_fit: 90, crowd_reaction: "SICK", next_hook: "客も雨宿りしに行っちまう", note: "頭韻 e-n-i も踏めて強烈！" },
+          { id: "C", text: "くもり空", reading: "くもりぞら", vowels: "u-o-i-o-a", role: "WEAK", rhyme_score: 30, punch_score: 32, context_fit: 55, crowd_reaction: "HMM", next_hook: "パッとしない表現だな", note: "もう少し強く刺したい" },
+          { id: "D", text: "洗濯物", reading: "せんたくもの", vowels: "e-n-a-u-o-o", role: "MISS", rhyme_score: 20, punch_score: 10, context_fit: 20, crowd_reaction: "BOOO", next_hook: "生活感が出すぎて弱い", note: "ディスになっていない" }
+        ]},
+        { bar_number: 3, setup_line: "俺のスキルは会場を", target_keyword: "天気予報", target_vowels: "e-n-i-o-o-u", choices: [
+          { id: "A", text: "歴史変える", reading: "れきしかえる", vowels: "e-i-i-a-e-u", role: "HARD_RHYME", rhyme_score: 76, punch_score: 88, context_fit: 90, crowd_reaction: "OHHH", next_hook: "晴天に塗り替える俺の番", note: "勢いのある韻とメッセージ！" },
+          { id: "B", text: "嵐に変える", reading: "あらしにかえる", vowels: "a-a-i-i-a-e-u", role: "PUNCHLINE", rhyme_score: 48, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "全部吹き飛ばしてやるぜ", note: "天気比喩で会場を沸かせる！" },
+          { id: "C", text: "折りたたみ傘", reading: "おりたたみがさ", vowels: "o-i-a-a-i-a-a", role: "WEAK", rhyme_score: 16, punch_score: 20, context_fit: 32, crowd_reaction: "HMM", next_hook: "守りの姿勢が丸見えだ", note: "パンチ不足" },
+          { id: "D", text: "長靴", reading: "ながぐつ", vowels: "a-a-u-u", role: "MISS", rhyme_score: 8, punch_score: 8, context_fit: 15, crowd_reaction: "BOOO", next_hook: "遠足の準備してるのか", note: "ハズレ枠" }
+        ]},
+        { bar_number: 4, setup_line: "今夜の勝利は間違いなく", target_keyword: "天気予報", target_vowels: "e-n-i-o-o-u", choices: [
+          { id: "A", text: "絶好調", reading: "ぜっこうちょう", vowels: "e-o-u-o-u", role: "HARD_RHYME", rhyme_score: 88, punch_score: 88, context_fit: 94, crowd_reaction: "SICK", next_hook: "雲一つない快勝だ", note: "語尾 o-u の響きが最高！" },
+          { id: "B", text: "台風直撃", reading: "たいふうちょくげき", vowels: "a-i-u-u-o-u-e-i", role: "PUNCHLINE", rhyme_score: 46, punch_score: 95, context_fit: 95, crowd_reaction: "SICK", next_hook: "暴風域で圧倒して終わりだ", note: "天気ルートの最強オチ！" },
+          { id: "C", text: "降水確率", reading: "こうすいかくりつ", vowels: "o-u-u-i-a-u-i-u", role: "WEAK", rhyme_score: 28, punch_score: 36, context_fit: 55, crowd_reaction: "HMM", next_hook: "数字を言い忘れたのか", note: "中途半端" },
+          { id: "D", text: "また明日ね", reading: "またあしたね", vowels: "a-a-a-i-a-e", role: "MISS", rhyme_score: 8, punch_score: 6, context_fit: 14, crowd_reaction: "BOOO", next_hook: "お天気お姉さんじゃないぞ", note: "締まりがない" }
+        ]}
+      ],
+      "教科書": [
+        { bar_number: 2, setup_line: "退屈すぎてみんな寝る", target_keyword: "教科書", target_vowels: "o-u-a-o", choices: [
+          { id: "A", text: "棒読みだ", reading: "ぼうよみだ", vowels: "o-u-o-i-a", role: "PUNCHLINE", rhyme_score: 48, punch_score: 94, context_fit: 96, crowd_reaction: "SICK", next_hook: "感情ゼロの朗読会だな", note: "教科書からの完璧なディス！" },
+          { id: "B", text: "朗読だ", reading: "ろうどくだ", vowels: "o-u-o-u-a", role: "HARD_RHYME", rhyme_score: 80, punch_score: 86, context_fit: 92, crowd_reaction: "OHHH", next_hook: "ここは国語の授業じゃねえ", note: "頭韻＋文脈がバッチリ！" },
+          { id: "C", text: "ノート", reading: "のーと", vowels: "o-o-o", role: "WEAK", rhyme_score: 32, punch_score: 24, context_fit: 45, crowd_reaction: "HMM", next_hook: "写すだけで中身がない", note: "少し弱い" },
+          { id: "D", text: "消しゴム", reading: "けしごむ", vowels: "e-i-o-u", role: "MISS", rhyme_score: 14, punch_score: 10, context_fit: 22, crowd_reaction: "BOOO", next_hook: "文房具の話に逃げたな", note: "パンチ不足" }
+        ]},
+        { bar_number: 3, setup_line: "俺のフロウは常識破りの", target_keyword: "教科書", target_vowels: "o-u-a-o", choices: [
+          { id: "A", text: "評価だ", reading: "ひょうかだ", vowels: "o-u-a-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 82, context_fit: 88, crowd_reaction: "OHHH", next_hook: "オール5間違いなしの出来", note: "o-u-a の響きで綺麗に踏めてる！" },
+          { id: "B", text: "赤ペン先生", reading: "あかぺんせんせい", vowels: "a-a-e-n-e-n-e-i", role: "PUNCHLINE", rhyme_score: 40, punch_score: 94, context_fit: 92, crowd_reaction: "SICK", next_hook: "お前のミスを全部添削してやる", note: "ユーモアも効いた強い比喩！" },
+          { id: "C", text: "時間割", reading: "じかんわり", vowels: "i-a-n-a-i", role: "WEAK", rhyme_score: 20, punch_score: 25, context_fit: 42, crowd_reaction: "HMM", next_hook: "予定通りじゃつまらない", note: "弱い" },
+          { id: "D", text: "鉛筆削り", reading: "えんぴつけずり", vowels: "e-n-i-u-e-u-i", role: "MISS", rhyme_score: 10, punch_score: 10, context_fit: 16, crowd_reaction: "BOOO", next_hook: "尖ってるのは鉛筆だけか", note: "意味不明" }
+        ]},
+        { bar_number: 4, setup_line: "お前の成績は今夜で", target_keyword: "教科書", target_vowels: "o-u-a-o", choices: [
+          { id: "A", text: "落第だ", reading: "らくだいだ", vowels: "a-u-a-i-a", role: "PUNCHLINE", rhyme_score: 48, punch_score: 95, context_fit: 96, crowd_reaction: "SICK", next_hook: "追試もなしで退場だ", note: "学校ルートの最強オチ！" },
+          { id: "B", text: "評価ゼロ", reading: "ひょうかぜろ", vowels: "o-u-a-e-o", role: "HARD_RHYME", rhyme_score: 84, punch_score: 90, context_fit: 92, crowd_reaction: "SICK", next_hook: "最初からやり直してこい", note: "韻も意味もバッチリ！" },
+          { id: "C", text: "補習あり", reading: "ほしゅうあり", vowels: "o-u-u-a-i", role: "WEAK", rhyme_score: 40, punch_score: 38, context_fit: 60, crowd_reaction: "HMM", next_hook: "もう少し突き放したいな", note: "まずまず" },
+          { id: "D", text: "チャイム", reading: "ちゃいむ", vowels: "a-i-u", role: "MISS", rhyme_score: 12, punch_score: 12, context_fit: 20, crowd_reaction: "BOOO", next_hook: "終わりの合図が聞こえたな", note: "オチとして弱い" }
+        ]}
+      ],
+      "カレー": [
+        { bar_number: 2, setup_line: "甘口すぎて刺激ゼロの", target_keyword: "カレー", target_vowels: "a-e-e", choices: [
+          { id: "A", text: "ダメだぜ", reading: "だめだぜ", vowels: "a-e-a-e", role: "HARD_RHYME", rhyme_score: 82, punch_score: 82, context_fit: 90, crowd_reaction: "OHHH", next_hook: "スパイスもパンチも足りない", note: "語尾 a-e の響きでリズミカル！" },
+          { id: "B", text: "激辛口", reading: "げきからくち", vowels: "e-i-a-a-u-i", role: "PUNCHLINE", rhyme_score: 42, punch_score: 94, context_fit: 95, crowd_reaction: "SICK", next_hook: "俺の言葉で口から火を吹け", note: "カレーの比喩を完璧に拾った！" },
+          { id: "C", text: "福神漬け", reading: "ふぐじんづけ", vowels: "u-u-i-n-u-e", role: "WEAK", rhyme_score: 20, punch_score: 22, context_fit: 38, crowd_reaction: "HMM", next_hook: "脇役のままじゃ勝てない", note: "弱い" },
+          { id: "D", text: "スプーン", reading: "すぷーん", vowels: "u-u-u-n", role: "MISS", rhyme_score: 10, punch_score: 10, context_fit: 18, crowd_reaction: "BOOO", next_hook: "道具の話は要らないぞ", note: "ズレている" }
+        ]},
+        { bar_number: 3, setup_line: "俺のラップは煮込んだ", target_keyword: "カレー", target_vowels: "a-e-e", choices: [
+          { id: "A", text: "格別", reading: "かくべつ", vowels: "a-u-e-u", role: "HARD_RHYME", rhyme_score: 68, punch_score: 86, context_fit: 92, crowd_reaction: "OHHH", next_hook: "味の深さが桁違いだ", note: "煮込んだ文脈と相性◎！" },
+          { id: "B", text: "スパイス全開", reading: "すぱいすぜんかい", vowels: "u-a-i-u-e-n-a-i", role: "PUNCHLINE", rhyme_score: 42, punch_score: 94, context_fit: 95, crowd_reaction: "SICK", next_hook: "会場全体が汗だくになる", note: "熱くて刺さるパンチライン！" },
+          { id: "C", text: "じゃがいも", reading: "じゃがいも", vowels: "a-a-i-o", role: "WEAK", rhyme_score: 16, punch_score: 20, context_fit: 35, crowd_reaction: "HMM", next_hook: "ゴロゴロしてるだけだな", note: "インパクト不足" },
+          { id: "D", text: "お皿", reading: "おさら", vowels: "o-a-a", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 14, crowd_reaction: "BOOO", next_hook: "空っぽのままじゃダメだ", note: "ハズレ枠" }
+        ]},
+        { bar_number: 4, setup_line: "今夜の勝負、お前はもう", target_keyword: "カレー", target_vowels: "a-e-e", choices: [
+          { id: "A", text: "負けだぜ", reading: "まけだぜ", vowels: "a-e-a-e", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 94, crowd_reaction: "SICK", next_hook: "辛すぎて涙が止まらないな", note: "語尾の響きも勢いも最高！" },
+          { id: "B", text: "完食済みだ", reading: "かんしょくずみだ", vowels: "a-n-o-u-u-i-a", role: "PUNCHLINE", rhyme_score: 42, punch_score: 95, context_fit: 94, crowd_reaction: "SICK", next_hook: "残さず全部平らげたぜ", note: "カレールート綺麗に回収！" },
+          { id: "C", text: "おかわり", reading: "おかわり", vowels: "o-a-a-i", role: "WEAK", rhyme_score: 18, punch_score: 24, context_fit: 40, crowd_reaction: "HMM", next_hook: "もう十分お腹いっぱいだ", note: "オチとしては弱い" },
+          { id: "D", text: "ナン", reading: "なん", vowels: "a-n", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 15, crowd_reaction: "BOOO", next_hook: "短すぎて誰も反応できない", note: "ハズレ枠" }
+        ]}
+      ],
+      "映画": [
+        { bar_number: 2, setup_line: "開始5分で退席レベルの", target_keyword: "映画", target_vowels: "e-i-a", choices: [
+          { id: "A", text: "低予算", reading: "ていよさん", vowels: "e-i-o-a-n", role: "PUNCHLINE", rhyme_score: 52, punch_score: 94, context_fit: 95, crowd_reaction: "SICK", next_hook: "安っぽすぎて観てられない", note: "映画ディスで一番刺さる！" },
+          { id: "B", text: "名画じゃねえ", reading: "めいがじゃねえ", vowels: "e-i-a-a-e-e", role: "HARD_RHYME", rhyme_score: 92, punch_score: 88, context_fit: 92, crowd_reaction: "SICK", next_hook: "記憶にも残らない駄作だ", note: "母音 e-i-a でバッチリ踏めてる！" },
+          { id: "C", text: "予告編", reading: "よこくへん", vowels: "o-o-u-e-n", role: "WEAK", rhyme_score: 18, punch_score: 36, context_fit: 55, crowd_reaction: "HMM", next_hook: "そこだけ見れば良かったのか", note: "まずまずだが弱め" },
+          { id: "D", text: "ポップコーン", reading: "ぽっぷこーん", vowels: "o-u-o-o-n", role: "MISS", rhyme_score: 8, punch_score: 10, context_fit: 18, crowd_reaction: "BOOO", next_hook: "食い物の話してる場合か", note: "脈絡ゼロ" }
+        ]},
+        { bar_number: 3, setup_line: "俺の人生は誰もが観る", target_keyword: "映画", target_vowels: "e-i-a", choices: [
+          { id: "A", text: "大ヒット", reading: "だいひっと", vowels: "a-i-i-o", role: "PUNCHLINE", rhyme_score: 36, punch_score: 94, context_fit: 96, crowd_reaction: "SICK", next_hook: "満席の会場が証明してる", note: "分かりやすくて盛り上がる！" },
+          { id: "B", text: "成果だ", reading: "せいかだ", vowels: "e-i-a-a", role: "HARD_RHYME", rhyme_score: 90, punch_score: 80, context_fit: 86, crowd_reaction: "OHHH", next_hook: "積み上げてきた実績が違う", note: "e-i-a で固く韻を踏める！" },
+          { id: "C", text: "字幕版", reading: "じまくばん", vowels: "i-a-u-a-n", role: "WEAK", rhyme_score: 20, punch_score: 24, context_fit: 40, crowd_reaction: "HMM", next_hook: "ちょっと伝わりにくいぜ", note: "インパクト不足" },
+          { id: "D", text: "座席表", reading: "ざせきひょう", vowels: "a-e-i-o-u", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 14, crowd_reaction: "BOOO", next_hook: "どこに座るかの話か", note: "ハズレ枠" }
+        ]},
+        { bar_number: 4, setup_line: "今夜お前の物語は", target_keyword: "映画", target_vowels: "e-i-a", choices: [
+          { id: "A", text: "閉幕だ", reading: "へいまく", vowels: "e-i-a-u", role: "HARD_RHYME", rhyme_score: 86, punch_score: 92, context_fit: 95, crowd_reaction: "SICK", next_hook: "エンドロール流れて終了だ", note: "韻も意味も完璧な締め！" },
+          { id: "B", text: "上映終了", reading: "じょうえいしゅうりょう", vowels: "o-u-e-i-u-u-o-u", role: "PUNCHLINE", rhyme_score: 40, punch_score: 96, context_fit: 98, crowd_reaction: "SICK", next_hook: "明るい電気をつけて退場だ", note: "映画ルート完璧回収のオチ！" },
+          { id: "C", text: "続きはまた", reading: "つづきはまた", vowels: "u-u-i-a-a-a", role: "WEAK", rhyme_score: 18, punch_score: 28, context_fit: 48, crowd_reaction: "HMM", next_hook: "続編なんて誰も望んでない", note: "決めきれない" },
+          { id: "D", text: "チケット", reading: "ちけっと", vowels: "i-e-o", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 16, crowd_reaction: "BOOO", next_hook: "半券ちぎって終わりかよ", note: "ハズレ枠" }
+        ]}
+      ],
+      "時計": [
+        { bar_number: 2, setup_line: "針が止まったままの", target_keyword: "時計", target_vowels: "o-e-i", choices: [
+          { id: "A", text: "時代遅れ", reading: "じだいおくれ", vowels: "i-a-i-o-u-e", role: "PUNCHLINE", rhyme_score: 42, punch_score: 95, context_fit: 96, crowd_reaction: "SICK", next_hook: "アップデートできてないな", note: "時計比喩で超刺さる！" },
+          { id: "B", text: "固定だ", reading: "こていだ", vowels: "o-e-i-a", role: "HARD_RHYME", rhyme_score: 90, punch_score: 80, context_fit: 86, crowd_reaction: "OHHH", next_hook: "同じところでずっと足踏み", note: "o-e-i で気持ちよく韻！" },
+          { id: "C", text: "秒針", reading: "びょうしん", vowels: "o-u-i-n", role: "WEAK", rhyme_score: 24, punch_score: 28, context_fit: 48, crowd_reaction: "HMM", next_hook: "音だけカチカチ鳴ってるな", note: "少し弱い" },
+          { id: "D", text: "電池", reading: "でんち", vowels: "e-n-i", role: "MISS", rhyme_score: 14, punch_score: 12, context_fit: 26, crowd_reaction: "BOOO", next_hook: "交換しに行ってこい", note: "パンチ不足" }
+        ]},
+        { bar_number: 3, setup_line: "お前の出番はもうすぐ", target_keyword: "時計", target_vowels: "o-e-i", choices: [
+          { id: "A", text: "時間切れ", reading: "じかんぎれ", vowels: "i-a-n-i-e", role: "PUNCHLINE", rhyme_score: 40, punch_score: 95, context_fit: 97, crowd_reaction: "SICK", next_hook: "アラーム鳴る前に降りな", note: "バトルと相性抜群の一言！" },
+          { id: "B", text: "補正しろ", reading: "ほせいしろ", vowels: "o-e-i-i-o", role: "HARD_RHYME", rhyme_score: 88, punch_score: 84, context_fit: 88, crowd_reaction: "OHHH", next_hook: "ズレたリズムを直してこい", note: "母音 o-e-i でしっかり踏める！" },
+          { id: "C", text: "目覚まし", reading: "めざまし", vowels: "e-a-a-i", role: "WEAK", rhyme_score: 16, punch_score: 30, context_fit: 45, crowd_reaction: "HMM", next_hook: "寝言はそこで終わりだ", note: "少し弱い" },
+          { id: "D", text: "バンド", reading: "ばんど", vowels: "a-n-o", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 16, crowd_reaction: "BOOO", next_hook: "腕時計の部品の話か", note: "ハズレ枠" }
+        ]},
+        { bar_number: 4, setup_line: "今夜の主役は俺に", target_keyword: "時計", target_vowels: "o-e-i", choices: [
+          { id: "A", text: "決定だ", reading: "けっていだ", vowels: "e-e-i-a", role: "HARD_RHYME", rhyme_score: 76, punch_score: 90, context_fit: 95, crowd_reaction: "OHHH", next_hook: "誰の目にも明らかだろ", note: "王道の決め台詞！" },
+          { id: "B", text: "時が来た", reading: "ときがきた", vowels: "o-i-a-i-a", role: "PUNCHLINE", rhyme_score: 48, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "新しい時代を始めるぜ", note: "時計ルートを綺麗に回収！" },
+          { id: "C", text: "また今度", reading: "またこんど", vowels: "a-a-o-n-o", role: "WEAK", rhyme_score: 14, punch_score: 18, context_fit: 35, crowd_reaction: "HMM", next_hook: "先延ばしにする気か", note: "弱い" },
+          { id: "D", text: "砂時計", reading: "すなどけい", vowels: "u-a-o-e-i", role: "MISS", rhyme_score: 72, punch_score: 14, context_fit: 25, crowd_reaction: "BOOO", next_hook: "ただ並べただけで意味がない", note: "オチになっていない" }
+        ]}
+      ],
+      "信号": [
+        { bar_number: 2, setup_line: "赤のままでずっと止まる", target_keyword: "信号", target_vowels: "i-n-o-u", choices: [
+          { id: "A", text: "進行不能", reading: "しんこうふのう", vowels: "i-n-o-u-u-o-u", role: "HARD_RHYME", rhyme_score: 96, punch_score: 90, context_fit: 95, crowd_reaction: "SICK", next_hook: "一歩も前に進めないな", note: "i-n-o-u 完全一致＋文脈完璧！" },
+          { id: "B", text: "一時停止", reading: "いちじていし", vowels: "i-i-i-e-i-i", role: "PUNCHLINE", rhyme_score: 40, punch_score: 92, context_fit: 94, crowd_reaction: "OHHH", next_hook: "ずっと止まったまま見てろ", note: "信号の文脈がしっかり生きてる！" },
+          { id: "C", text: "横断歩道", reading: "おうだんほどう", vowels: "o-u-a-n-o-o-u", role: "WEAK", rhyme_score: 42, punch_score: 26, context_fit: 48, crowd_reaction: "HMM", next_hook: "渡る前に時間切れだ", note: "インパクト不足" },
+          { id: "D", text: "黄色", reading: "きいろ", vowels: "i-i-o", role: "MISS", rhyme_score: 18, punch_score: 12, context_fit: 26, crowd_reaction: "BOOO", next_hook: "注意だけじゃ止められない", note: "弱い" }
+        ]},
+        { bar_number: 3, setup_line: "俺のフロウはすべてが", target_keyword: "信号", target_vowels: "i-n-o-u", choices: [
+          { id: "A", text: "青信号", reading: "あおしんごう", vowels: "a-o-i-n-o-u", role: "HARD_RHYME", rhyme_score: 92, punch_score: 88, context_fit: 94, crowd_reaction: "SICK", next_hook: "ノンストップで駆け抜ける", note: "対比も韻もバッチリ！" },
+          { id: "B", text: "ノンストップ", reading: "のんすとっぷ", vowels: "o-n-u-o-u", role: "PUNCHLINE", rhyme_score: 44, punch_score: 94, context_fit: 95, crowd_reaction: "OHHH", next_hook: "誰にも止められない勢いだ", note: "テンポ良くてカッコいい！" },
+          { id: "C", text: "歩道橋", reading: "ほどうきょう", vowels: "o-o-u-o-u", role: "WEAK", rhyme_score: 44, punch_score: 24, context_fit: 40, crowd_reaction: "HMM", next_hook: "遠回りしてどうすんだ", note: "少し弱い" },
+          { id: "D", text: "電柱", reading: "でんちゅう", vowels: "e-n-u-u", role: "MISS", rhyme_score: 14, punch_score: 8, context_fit: 16, crowd_reaction: "BOOO", next_hook: "道端の物の話か", note: "ハズレ枠" }
+        ]},
+        { bar_number: 4, setup_line: "今夜お前をこの場で", target_keyword: "信号", target_vowels: "i-n-o-u", choices: [
+          { id: "A", text: "引導渡す", reading: "いんどうわたす", vowels: "i-n-o-u-a-a-u", role: "HARD_RHYME", rhyme_score: 90, punch_score: 94, context_fit: 95, crowd_reaction: "SICK", next_hook: "とどめの一撃を食らいな", note: "頭韻 i-n-o-u で超強い締め！" },
+          { id: "B", text: "通行止めだ", reading: "つうこうどめだ", vowels: "u-u-o-u-o-e-a", role: "PUNCHLINE", rhyme_score: 46, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "これ以上先は進ませない", note: "信号ルートの完璧なオチ！" },
+          { id: "C", text: "Uターン", reading: "ゆーたーん", vowels: "u-u-a-a-n", role: "WEAK", rhyme_score: 18, punch_score: 40, context_fit: 60, crowd_reaction: "HMM", next_hook: "引き返させるって意味か", note: "悪くないが一押し足りない" },
+          { id: "D", text: "点滅", reading: "てんめつ", vowels: "e-n-e-u", role: "MISS", rhyme_score: 12, punch_score: 14, context_fit: 26, crowd_reaction: "BOOO", next_hook: "チカチカしてる場合か", note: "締めが弱い" }
+        ]}
+      ]
+    };
+
+    const DEFAULT_ROUTE_BARS = [
+      { bar_number: 2, setup_line: "そのまま勢いよく決める", target_keyword: "勝利", target_vowels: "o-u-i", choices: [
+        { id: "A", text: "秒速論破", reading: "びょうそくろんぱ", vowels: "o-u-o-u-o-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 82, context_fit: 86, crowd_reaction: "OHHH", next_hook: "スピード決着を狙ってるな", note: "勢いのあるガチ韻！" },
+        { id: "B", text: "完全試合", reading: "かんぜんじあい", vowels: "a-n-e-n-i-a-i", role: "PUNCHLINE", rhyme_score: 55, punch_score: 94, context_fit: 92, crowd_reaction: "SICK", next_hook: "ノーヒットで終わらせてやる", note: "圧倒的なパンチライン！" },
+        { id: "C", text: "作戦変更", reading: "さくせんへんこう", vowels: "a-u-e-n-e-n-o-u", role: "WEAK", rhyme_score: 40, punch_score: 30, context_fit: 40, crowd_reaction: "HMM", next_hook: "急に守りに入ったな", note: "少し噛み合いが弱い" },
+        { id: "D", text: "洗濯機", reading: "せんたくき", vowels: "e-n-a-u-i", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 10, crowd_reaction: "BOOO", next_hook: "洗い流されるのはお前だ", note: "脈絡ゼロ" }
+      ]},
+      { bar_number: 3, setup_line: "観客を全部味方に引き込む", target_keyword: "勝利", target_vowels: "o-u-i", choices: [
+        { id: "A", text: "一発逆転", reading: "いっぱつぎゃくてん", vowels: "i-a-u-a-u-e-n", role: "HARD_RHYME", rhyme_score: 86, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "空気を塗り替える気か", note: "響きも勢いもバッチリ！" },
+        { id: "B", text: "王者交代", reading: "おうじゃこうたい", vowels: "o-u-a-o-u-a-i", role: "PUNCHLINE", rhyme_score: 58, punch_score: 95, context_fit: 94, crowd_reaction: "SICK", next_hook: "王座は絶対に譲らない", note: "会場を沸かせるパンチライン！" },
+        { id: "C", text: "ちょっと休憩", reading: "ちょっときゅうけい", vowels: "o-o-u-u-e-i", role: "WEAK", rhyme_score: 35, punch_score: 20, context_fit: 30, crowd_reaction: "HMM", next_hook: "ここで休んでる場合か", note: "弱気すぎて惜しい" },
+        { id: "D", text: "消しゴム", reading: "けしごむ", vowels: "e-i-o-u", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 8, crowd_reaction: "BOOO", next_hook: "自分の言葉ごと消しとけ", note: "意味不明" }
+      ]},
+      { bar_number: 4, setup_line: "今夜このステージの結論は", target_keyword: "勝利", target_vowels: "o-u-i", choices: [
+        { id: "A", text: "完全燃焼", reading: "かんぜんねんしょう", vowels: "a-n-e-n-e-n-o-u", role: "HARD_RHYME", rhyme_score: 88, punch_score: 86, context_fit: 90, crowd_reaction: "OHHH", next_hook: "燃え尽きて灰になりな", note: "熱い韻でしっかり締め！" },
+        { id: "B", text: "一刀両断", reading: "いっとうりょうだん", vowels: "i-o-u-o-u-a-n", role: "PUNCHLINE", rhyme_score: 62, punch_score: 96, context_fit: 96, crowd_reaction: "SICK", next_hook: "真っ二つにして決着だ", note: "文句なしの決め台詞！" },
+        { id: "C", text: "また来週", reading: "またらいしゅう", vowels: "a-a-a-i-u-u", role: "WEAK", rhyme_score: 35, punch_score: 22, context_fit: 32, crowd_reaction: "HMM", next_hook: "延長戦に持ち込む気か", note: "締めとして少し緩い" },
+        { id: "D", text: "朝ごはん", reading: "あさごはん", vowels: "a-a-o-a-n", role: "MISS", rhyme_score: 8, punch_score: 5, context_fit: 8, crowd_reaction: "BOOO", next_hook: "寝ぼけてんのか", note: "ハズレ枠" }
+      ]}
+    ];
+
+    const EXTRA_BAR_SETUPS = {
+      1: ["その言葉、ぶっちゃけただの", "聞き飽きたぜ、お前はまるで", "今のライン、俺に言わせりゃ", "客の反応見ろ、まさに", "勢いだけだな、中身は", "返してやるよ、お前のそれは"],
+      2: ["ここから一気に畳みかける", "俺のターンだ、見せつけるぞ", "格の違いを刻み込むぜ", "もう逃げ場はない、今ここで", "ビートを支配する俺の", "会場ごとひっくり返す"],
+      3: ["とどめを刺すぜ、結論は", "マイクを置けよ、今夜はもう", "これが最後のアンサーだ", "文句なしだな、勝敗は", "このステージのフィナーレは", "全部まとめて決めてやる"]
+    };
+
+    const EXTRA_BAR_CHOICES = [
+      { id: "X1", text: "完全決着", reading: "かんぜんけっちゃく", vowels: "a-n-e-n-e-a-u", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 88, crowd_reaction: "SICK", next_hook: "文句なしで俺の勝ちだ", note: "強い韻で綺麗に締められる！" },
+      { id: "X2", text: "一撃必殺", reading: "いちげきひっさつ", vowels: "i-i-e-i-i-a-u", role: "PUNCHLINE", rhyme_score: 68, punch_score: 94, context_fit: 92, crowd_reaction: "SICK", next_hook: "一発で会場を沸かせる", note: "バッチリ刺さる決めワード！" },
+      { id: "X3", text: "秒速KO", reading: "びょうそくけーおー", vowels: "o-u-o-u-e-e-o-o", role: "PUNCHLINE", rhyme_score: 58, punch_score: 92, context_fit: 90, crowd_reaction: "OHHH", next_hook: "瞬殺で試合終了だ", note: "スピード感のあるパンチライン！" },
+      { id: "X4", text: "圧倒的差", reading: "あっとうてきさ", vowels: "a-o-u-e-i-a", role: "HARD_RHYME", rhyme_score: 80, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "比べ物にならない実力差", note: "王道のマウントワード！" },
+      { id: "X5", text: "空回り", reading: "からまわり", vowels: "a-a-a-a-i", role: "WEAK", rhyme_score: 36, punch_score: 35, context_fit: 52, crowd_reaction: "HMM", next_hook: "少し勢いが空振りした", note: "悪くないが一押し足りない" },
+      { id: "X6", text: "中途半端", reading: "ちゅうとはんぱ", vowels: "u-u-o-a-n-a", role: "WEAK", rhyme_score: 30, punch_score: 28, context_fit: 45, crowd_reaction: "HMM", next_hook: "もっと突き抜けてほしい", note: "惜しい、パンチ不足" },
+      { id: "X7", text: "冷蔵庫の奥", reading: "れいぞうこのおく", vowels: "e-i-o-u-o-o-o-u", role: "MISS", rhyme_score: 14, punch_score: 10, context_fit: 15, crowd_reaction: "BOOO", next_hook: "急に何の話だ", note: "流れから外れている" },
+      { id: "X8", text: "おやすみなさい", reading: "おやすみなさい", vowels: "o-a-u-i-a-a-i", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 12, crowd_reaction: "BOOO", next_hook: "戦う前に寝ちまった", note: "バトル放棄のハズレ枠" }
+    ];
+
+    const P2_ANSWER_CHOICES = [
+      { id: "A1", text: "完全論破", reading: "かんぜんろんぱ", vowels: "a-n-e-n-o-n-a", role: "HARD_RHYME", rhyme_score: 88, punch_score: 90, context_fit: 92, crowd_reaction: "SICK", next_hook: "お前のロジック全部崩す", note: "後攻の鋭いアンサー！" },
+      { id: "A2", text: "倍返しだ", reading: "ばいがえしだ", vowels: "a-i-a-e-i-a", role: "PUNCHLINE", rhyme_score: 64, punch_score: 96, context_fit: 94, crowd_reaction: "SICK", next_hook: "言われた分だけ倍で返す", note: "会場が沸く王道カウンター！" },
+      { id: "A3", text: "秒速論破", reading: "びょうそくろんぱ", vowels: "o-u-o-u-o-n-a", role: "HARD_RHYME", rhyme_score: 86, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "スピード決着で終わらせる", note: "キレのある高速カウンター！" },
+      { id: "A4", text: "格の違いだ", reading: "かくのちがいだ", vowels: "a-u-o-i-a-i-a", role: "PUNCHLINE", rhyme_score: 66, punch_score: 94, context_fit: 92, crowd_reaction: "OHHH", next_hook: "経験値の差を見せつける", note: "王者感あふれる返し！" },
+      { id: "A5", text: "即刻退場", reading: "そっこくたいじょう", vowels: "o-o-u-a-i-o-u", role: "HARD_RHYME", rhyme_score: 84, punch_score: 91, context_fit: 90, crowd_reaction: "OHHH", next_hook: "マイク置いて今すぐ降りろ", note: "勢いよく追い返す一言！" },
+      { id: "A6", text: "逆転勝利", reading: "ぎゃくてんしょうり", vowels: "a-u-e-n-o-u-i", role: "PUNCHLINE", rhyme_score: 70, punch_score: 95, context_fit: 93, crowd_reaction: "SICK", next_hook: "ここから全部ひっくり返す", note: "空気を塗り替えるカウンター！" },
+      { id: "C1", text: "作戦変更", reading: "さくせんへんこう", vowels: "a-u-e-n-e-n-o-u", role: "WEAK", rhyme_score: 38, punch_score: 32, context_fit: 45, crowd_reaction: "HMM", next_hook: "少し守りに入っちまった", note: "後攻としては少し弱い" },
+      { id: "C2", text: "ちょっと休憩", reading: "ちょっときゅうけい", vowels: "o-o-u-u-e-i", role: "WEAK", rhyme_score: 32, punch_score: 24, context_fit: 35, crowd_reaction: "HMM", next_hook: "ここで息切れしてる場合か", note: "アンサーの勢いが足りない" },
+      { id: "C3", text: "様子見だな", reading: "ようすみだな", vowels: "o-u-u-i-a-a", role: "WEAK", rhyme_score: 30, punch_score: 20, context_fit: 40, crowd_reaction: "HMM", next_hook: "探り合いしてる余裕はない", note: "攻め手が弱すぎる" },
+      { id: "D1", text: "また今度ね", reading: "またこんどね", vowels: "a-a-o-n-o-e", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 10, crowd_reaction: "BOOO", next_hook: "バトルを放棄しちまった", note: "完全なハズレ枠" },
+      { id: "D2", text: "お先にどうぞ", reading: "おさきにどうぞ", vowels: "o-a-i-i-o-u-o", role: "MISS", rhyme_score: 12, punch_score: 6, context_fit: 12, crowd_reaction: "BOOO", next_hook: "相手に譲ってどうすんだ", note: "弱気すぎてブーイング" },
+      { id: "D3", text: "洗濯機", reading: "せんたくき", vowels: "e-n-a-u-i", role: "MISS", rhyme_score: 8, punch_score: 5, context_fit: 8, crowd_reaction: "BOOO", next_hook: "脈絡が完全に崩壊してる", note: "意味不明のハズレ枠" }
+    ];
+
+    const P2_ANSWER_SETUPS = [
+      "その{W}に返す俺の", "さっきの{W}？ 甘いぜ", "{W}を吹き飛ばす俺の", "お前の{W}、ここから",
+      "{W}へのアンサーは", "{W}とか笑わせるな、", "{W}で満足か？ 俺は", "その{W}、全部塗り替える",
+      "{W}？ 悪くねえけど、", "{W}ごと飲み込む俺の"
+    ];
+
+    const RHYME_FALLBACK_BANK = [
+      { id: "RF1", text: "前例ねえ", reading: "ぜんれいねえ", vowels: "e-n-e-i-e-e", role: "HARD_RHYME", rhyme_score: 88, punch_score: 82, context_fit: 82, crowd_reaction: "OHHH", next_hook: "前例のない一撃をかます", note: "語尾の母音 e-e でしっかり踏める！" },
+      { id: "RF2", text: "減点ぜろ", reading: "げんてんぜろ", vowels: "e-n-e-n-e-o", role: "HARD_RHYME", rhyme_score: 86, punch_score: 84, context_fit: 85, crowd_reaction: "OHHH", next_hook: "文句なしの満点回答", note: "バトル向けの鋭いワード！" },
+      { id: "RF3", text: "逃げ道ねえ", reading: "にげみちねえ", vowels: "i-e-i-i-e-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "完全に追い詰めたぞ", note: "語尾 e-e の響きと意味が◎！" },
+      { id: "RF4", text: "青空", reading: "あおぞら", vowels: "a-o-o-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 76, context_fit: 78, crowd_reaction: "OHHH", next_hook: "晴れ渡る俺のステージ", note: "語尾 o-a で綺麗に踏める！" },
+      { id: "RF5", text: "大トラ", reading: "おおとら", vowels: "o-o-o-a", role: "PUNCHLINE", rhyme_score: 86, punch_score: 80, context_fit: 76, crowd_reaction: "OHHH", next_hook: "酔っ払いみたいにフラフラだな", note: "語尾 o-a で踏めるユニークな返し！" },
+      { id: "RF6", text: "ドーン！", reading: "どーん", vowels: "o-o-n", role: "PUNCHLINE", rhyme_score: 90, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "一発デカいのをブチ込む", note: "語尾 o-o-n でガチ韻！" },
+      { id: "RF7", text: "サイクロン", reading: "さいくろん", vowels: "a-i-u-o-n", role: "HARD_RHYME", rhyme_score: 88, punch_score: 84, context_fit: 82, crowd_reaction: "OHHH", next_hook: "会場を渦に巻き込むぜ", note: "語尾 o-n でしっかり踏める！" },
+      { id: "RF8", text: "逆転劇", reading: "ぎゃくてんげき", vowels: "a-u-e-n-e-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "ここから全部ひっくり返す", note: "流れを変える一撃！" },
+      { id: "RF9", text: "完全無欠", reading: "かんぜんむけつ", vowels: "a-n-e-n-u-e-u", role: "HARD_RHYME", rhyme_score: 88, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "スキが一つもないフロウ", note: "強キャラ感全開のワード！" },
+      { id: "RF10", text: "勝敗確定", reading: "しょうはいかくてい", vowels: "o-u-a-i-a-u-e-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 92, context_fit: 92, crowd_reaction: "SICK", next_hook: "ここで結果が見えちまったな", note: "決めに使える強いワード！" },
+      { id: "RF11", text: "連敗確定", reading: "れんぱいかくてい", vowels: "e-n-a-i-a-u-e-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "OHHH", next_hook: "今日も負けが確定したな", note: "相手に刺さるディスワード！" },
+      { id: "RF12", text: "限界突破", reading: "げんかいとっぱ", vowels: "e-n-a-i-o-a", role: "HARD_RHYME", rhyme_score: 86, punch_score: 90, context_fit: 88, crowd_reaction: "SICK", next_hook: "テンション上限ブチ抜ける", note: "語尾 o-a も踏みやすい！" },
+      { id: "RF13", text: "時間停止", reading: "じかんていし", vowels: "i-a-n-e-i-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "会場の空気を全部止める", note: "カッコいい決めワード！" },
+      { id: "RF14", text: "お前がキレ", reading: "おまえがきれ", vowels: "o-a-e-a-i-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "冷静さを失って自爆だな", note: "語尾 i-e でしっかり踏める！" },
+      { id: "RF15", text: "名言の嵐", reading: "めいげんのあらし", vowels: "e-i-e-n-o-a-a-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "パンチラインの雨を降らす", note: "勢いのあるワード！" },
+      { id: "RF16", text: "ど真ん中", reading: "どまんなか", vowels: "o-a-n-a-a", role: "HARD_RHYME", rhyme_score: 82, punch_score: 84, context_fit: 84, crowd_reaction: "OHHH", next_hook: "核心をストレートに撃ち抜く", note: "語尾 a-a で踏みやすい！" },
+      { id: "RF17", text: "勝てるわけない", reading: "かてるわけない", vowels: "a-e-u-a-e-a-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 90, context_fit: 92, crowd_reaction: "OHHH", next_hook: "実力差がハッキリしすぎだ", note: "ストレートな煽りワード！" },
+      { id: "RF18", text: "一番乗り", reading: "いちばんのり", vowels: "i-i-a-n-o-i", role: "HARD_RHYME", rhyme_score: 86, punch_score: 82, context_fit: 84, crowd_reaction: "OHHH", next_hook: "頂上は俺が先にもらう", note: "語尾 o-i で踏めるワード！" },
+      { id: "RF19", text: "大逆転の渦", reading: "だいぎゃくてんのうず", vowels: "a-i-a-u-e-n-o-u-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 88, crowd_reaction: "SICK", next_hook: "ここから一気に巻き返す", note: "語尾 u-u で踏める！" },
+      { id: "RF20", text: "不戦勝", reading: "ふせんしょう", vowels: "u-e-n-o-u", role: "HARD_RHYME", rhyme_score: 86, punch_score: 86, context_fit: 86, crowd_reaction: "OHHH", next_hook: "戦う前に決着ついてる", note: "語尾 o-u でガチ韻！" },
+      { id: "RF21", text: "絶対王座", reading: "ぜったいおうざ", vowels: "e-a-i-o-u-a", role: "PUNCHLINE", rhyme_score: 84, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "この椅子は誰にも渡さない", note: "王者感バッチリ！" },
+      { id: "RF22", text: "大爆笑", reading: "だいばくしょう", vowels: "a-i-a-u-o-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "客も笑って見てられない", note: "語尾 o-u でしっかり踏める！" },
+      { id: "RF23", text: "電光石火", reading: "でんこうせっか", vowels: "e-n-o-u-e-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "目にも止まらぬスピード決着", note: "語尾 e-a で踏みやすい！" },
+      { id: "RF24", text: "大炎上", reading: "だいえんじょう", vowels: "a-i-e-n-o-u", role: "PUNCHLINE", rhyme_score: 86, punch_score: 90, context_fit: 88, crowd_reaction: "SICK", next_hook: "言葉一発で全部燃やす", note: "現代っぽい強いワード！" },
+      { id: "RF25", text: "大ブーイング", reading: "だいぶーいんぐ", vowels: "a-i-u-u-i-n-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 86, crowd_reaction: "OHHH", next_hook: "会場中がしらけてるぞ", note: "バトル向けの鋭いワード！" },
+      { id: "RF26", text: "完全制覇", reading: "かんぜんせいは", vowels: "a-n-e-n-e-i-a", role: "HARD_RHYME", rhyme_score: 88, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "全部のステージを制圧する", note: "語尾 i-a でしっかり踏める！" },
+      { id: "RF27", text: "終戦だ", reading: "しゅうせんだ", vowels: "u-u-e-n-a", role: "HARD_RHYME", rhyme_score: 86, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "戦いはもうここで終わりだ", note: "語尾 n-a で踏みやすい！" },
+      { id: "RF28", text: "大喝采", reading: "だいかっさい", vowels: "a-i-a-a-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "拍手と歓声が鳴り止まない", note: "語尾 a-i で踏める！" },
+      { id: "RF29", text: "大損だな", reading: "おおぞんだな", vowels: "o-o-o-n-a-a", role: "PUNCHLINE", rhyme_score: 82, punch_score: 84, context_fit: 82, crowd_reaction: "OHHH", next_hook: "出てきただけで赤字確定", note: "語尾 a-a で踏みやすい！" },
+      { id: "RF30", text: "一網打尽", reading: "いちもうだじん", vowels: "i-i-o-u-a-i-n", role: "HARD_RHYME", rhyme_score: 86, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "まとめて全部なぎ倒す", note: "語尾 i-n でしっかり踏める！" },
+      { id: "RF31", text: "秒速沈没", reading: "びょうそくちんぼつ", vowels: "o-u-o-u-i-n-o-u", role: "PUNCHLINE", rhyme_score: 82, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "浮かび上がる前に終わりだ", note: "語尾 o-u で踏める！" },
+      { id: "RF32", text: "気絶する", reading: "きぜつする", vowels: "i-e-u-u-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "あまりの差に立ってられない", note: "語尾 u-u で踏める！" },
+      { id: "RF33", text: "絶対領域", reading: "ぜったいりょういき", vowels: "e-a-i-o-u-i-i", role: "HARD_RHYME", rhyme_score: 82, punch_score: 82, context_fit: 78, crowd_reaction: "OHHH", next_hook: "誰にも踏み込ませない", note: "語尾 i-i で踏める！" },
+      { id: "RF34", text: "名残惜しい", reading: "なごりおしい", vowels: "a-o-i-o-i-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 76, context_fit: 78, crowd_reaction: "OHHH", next_hook: "でももうお前の出番は終了", note: "語尾 i-i で踏める！" },
+      { id: "RF35", text: "最強の証", reading: "さいきょうのあかし", vowels: "a-i-o-u-o-a-a-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "俺の名前を刻み込むぜ", note: "語尾 a-i で踏める！" },
+      { id: "RF36", text: "音速突破", reading: "おんそくとっぱ", vowels: "o-n-o-u-o-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "マッハで置き去りにする", note: "語尾 o-a で踏める！" },
+      { id: "RF37", text: "一発退場", reading: "いっぱつたいじょう", vowels: "i-a-u-a-i-o-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 92, context_fit: 92, crowd_reaction: "SICK", next_hook: "イエローなしの一発レッド", note: "語尾 o-u で踏める！" },
+      { id: "RF38", text: "白旗振れ", reading: "しろはたふれ", vowels: "i-o-a-a-u-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "OHHH", next_hook: "降参するなら今のうちだ", note: "語尾 u-e で踏める！" },
+      { id: "RF39", text: "完敗の極み", reading: "かんぱいのきわみ", vowels: "a-n-a-i-o-i-a-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "言い訳ひとつ出てこないな", note: "語尾 a-i で踏める！" },
+      { id: "RF40", text: "本物の響き", reading: "ほんもののひびき", vowels: "o-n-o-o-o-i-i-i", role: "HARD_RHYME", rhyme_score: 84, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "偽物との差を耳に刻め", note: "語尾 i-i で踏める！" },
+      { id: "RF41", text: "ぜんぶマネ", reading: "ぜんぶまね", vowels: "e-n-u-a-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "俺のフロウのパクリだろ", note: "語尾の母音 n-e でしっかり踏める！" },
+      { id: "RF42", text: "本音でぶつけ", reading: "ほんねでぶつけ", vowels: "o-n-e-e-u-u-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "飾り気ゼロの本音を叩き込む", note: "語尾の響きも気持ちいい！" },
+      { id: "RF43", text: "キング", reading: "きんぐ", vowels: "i-n-u", role: "HARD_RHYME", rhyme_score: 90, punch_score: 90, context_fit: 92, crowd_reaction: "SICK", next_hook: "このステージの王者は俺だ", note: "語尾 n-u でガチ韻！" },
+      { id: "RF44", text: "すぐ死ぬ", reading: "すぐしぬ", vowels: "u-u-i-u", role: "PUNCHLINE", rhyme_score: 82, punch_score: 84, context_fit: 82, crowd_reaction: "OHHH", next_hook: "一瞬で退場させてやる", note: "語尾の響きで踏める！" },
+      { id: "RF45", text: "先手", reading: "せんて", vowels: "e-n-e", role: "HARD_RHYME", rhyme_score: 92, punch_score: 86, context_fit: 88, crowd_reaction: "SICK", next_hook: "先に仕掛けた方が有利だ", note: "母音 e-n-e 完全一致のガチ韻！" },
+      { id: "RF46", text: "本音", reading: "ほんね", vowels: "o-n-e", role: "PUNCHLINE", rhyme_score: 88, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "建前なしのガチ勝負だ", note: "語尾 n-e でバッチリ踏める！" }
+    ];
+
+    // =========================================================================
+    // 4. ゲーム状態管理 & UI
+    // =========================================================================
+    const appFrame = document.getElementById("app-frame");
+    const titleScreen = document.getElementById("title-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const turnBadge = document.getElementById("turn-badge");
+    const barBadge = document.getElementById("bar-badge");
+    const hintPill = document.getElementById("hint-pill");
+    const bpmPill = document.getElementById("bpm-pill");
+    const speakerPill = document.getElementById("speaker-pill");
+    const prevLineEl = document.getElementById("prev-line");
+    const feedbackBadge = document.getElementById("feedback-badge");
+    const setupLineEl = document.getElementById("setup-line");
+    const chosenWordDisplay = document.getElementById("chosen-word-display");
+    const beatProgressEl = document.getElementById("beat-progress");
+    const justZoneEl = document.getElementById("just-zone");
+    const guideLinesEl = document.getElementById("guide-lines");
+    const dropLabelEl = document.getElementById("drop-label");
+    const crowdWrap = document.getElementById("crowd-wrap");
+    const crowdLabel = document.getElementById("crowd-label");
+    const hintStatusLabel = document.getElementById("hint-status-label");
+    const countdownOverlay = document.getElementById("countdown-overlay");
+    const countdownSub = document.getElementById("countdown-sub");
+    const countdownMain = document.getElementById("countdown-main");
+    const choiceBtns = Array.from(document.querySelectorAll(".choice-btn"));
 
     function initCrowd() {
-      elCrowdWrap.innerHTML = "";
-      for (let i = 0; i < 12; i++) {
+      if (!crowdWrap) return;
+      crowdWrap.innerHTML = "";
+      for (let i = 0; i < 11; i++) {
         const fan = document.createElement("div");
         fan.className = "fan";
         fan.style.animationDelay = `${(i % 4) * 0.08}s`;
-        fan.innerHTML = `
-          <div class="fan-arm left"></div>
-          <div class="fan-arm right"></div>
-          <div class="fan-head"></div>
-          <div class="fan-body"></div>
-        `;
-        elCrowdWrap.appendChild(fan);
+        fan.innerHTML = `<div class="fan-arm left"></div><div class="fan-arm right"></div><div class="fan-head"></div><div class="fan-body"></div>`;
+        crowdWrap.appendChild(fan);
       }
     }
 
-    function setCrowdMood(tag) {
-      elCrowdWrap.classList.remove("crowd-warm", "crowd-hyped", "crowd-exploding", "crowd-booo");
-      if (tag === "SICK") {
-        elCrowdWrap.classList.add("crowd-exploding");
-        elCrowdLabel.textContent = "EXPLODING!!";
-        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-yellow-300";
-      } else if (tag === "OHHH") {
-        elCrowdWrap.classList.add("crowd-hyped");
-        elCrowdLabel.textContent = "HYPED!";
-        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-amber-300";
-      } else if (tag === "BOOO") {
-        elCrowdWrap.classList.add("crowd-booo");
-        elCrowdLabel.textContent = "COLD...";
-        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-slate-400";
+    function setCrowdMood(tag, hypeLevel = 5) {
+      if (!crowdWrap || !crowdLabel) return;
+      crowdWrap.className = "crowd-wrap";
+      if (tag === "SICK" || hypeLevel >= 9) {
+        crowdWrap.classList.add("crowd-exploding");
+        crowdLabel.textContent = "SICK!!";
+        crowdLabel.className = "text-[11px] font-black tracking-widest text-rose-400";
+      } else if (tag === "OHHH" || hypeLevel >= 7) {
+        crowdWrap.classList.add("crowd-hyped");
+        crowdLabel.textContent = "OHHH!";
+        crowdLabel.className = "text-[11px] font-black tracking-widest text-amber-300";
+      } else if (tag === "MILD" || hypeLevel === 6) {
+        crowdWrap.classList.add("crowd-mild");
+        crowdLabel.textContent = "WARM";
+        crowdLabel.className = "text-[11px] font-black tracking-widest text-sky-300";
+      } else if (tag === "HMM" || (hypeLevel >= 4 && hypeLevel <= 5)) {
+        crowdWrap.classList.add("crowd-warm");
+        crowdLabel.textContent = "HMM...";
+        crowdLabel.className = "text-[11px] font-black tracking-widest text-slate-300";
+      } else if (tag === "BOOO" || hypeLevel <= 3) {
+        crowdWrap.classList.add("crowd-booo");
+        crowdLabel.textContent = "BOOO...";
+        crowdLabel.className = "text-[11px] font-black tracking-widest text-slate-500";
       } else {
-        elCrowdWrap.classList.add("crowd-warm");
-        elCrowdLabel.textContent = "WARM";
-        elCrowdLabel.className = "text-[11px] font-black tracking-widest text-slate-300";
+        crowdWrap.classList.add("crowd-warm");
+        crowdLabel.textContent = "WARM";
+        crowdLabel.className = "text-[11px] font-black tracking-widest text-slate-300";
       }
     }
 
     function updateHintVisuals() {
-      const show = state.hintOn && !state.isOvertime;
-      // 延長戦ではバー自体を非表示にして耳と感覚だけで勝負させる
-      elBeatBarContainer.style.display = state.isOvertime ? "none" : "block";
-      elGuideLines.style.display = show ? "block" : "none";
-      elJustZone.style.display = show ? "block" : "none";
-      elDropLabel.textContent = show ? "DROP → 4拍目" : "EAR ONLY";
-      elHintPill.textContent = show ? "HINT ON" : "HINT OFF";
-      elHintPill.className = show
-        ? "px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-        : "px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+      const on = state.hintOn;
+      if (hintStatusLabel) hintStatusLabel.textContent = on ? "ON（おすすめ）" : "OFF（ノーヒント）";
+      if (hintPill) {
+        hintPill.textContent = on ? "HINT ON" : "HINT OFF";
+        hintPill.className = on
+          ? "px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+          : "px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+      }
+      if (justZoneEl) justZoneEl.style.display = on ? "block" : "none";
+      if (guideLinesEl) guideLinesEl.style.display = on ? "block" : "none";
+      if (dropLabelEl) dropLabelEl.style.display = on ? "inline" : "none";
     }
 
-    // =========================================================================
-    // 5. Web Audio ビート合成 & TTS読み上げ
-    // =========================================================================
+    const state = {
+      mapKey: "club", mode: "cpu", hintOn: true, isOvertime: false, round: 1,
+      firstPlayer: "p1", turn: "p1", barIndex: 0, p1Score: 0, p2Score: 0,
+      p1Log: [], p2Log: [], p1LastWord: null, lastNextHook: "", pendingNextBar: null,
+      currentRouteKey: null, prevWordObj: null, usedWordsThisTurn: new Set(),
+      hypeCombo: 0, canChoose: false, inBattle: false, barStartTime: 0, barDurationMs: 0,
+      currentChoices: [], currentSetup: "", rafId: null, timers: []
+    };
+
+    let audioCtx = null;
     function ensureAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      return audioCtx;
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     }
 
-    function playKick(time) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.frequency.setValueAtTime(140, time);
-      osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
-      gain.gain.setValueAtTime(0.6, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(time); osc.stop(time + 0.19);
-    }
-
-    function playSnare(time) {
-      const bufferSize = audioCtx.sampleRate * 0.12;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "highpass"; filter.frequency.value = 900;
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.38, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
-      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-      noise.start(time); noise.stop(time + 0.13);
-    }
-
-    function playHat(time) {
-      const bufferSize = audioCtx.sampleRate * 0.04;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "highpass"; filter.frequency.value = 6000;
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.14, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
-      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-      noise.start(time); noise.stop(time + 0.045);
-    }
-
-    function playAirhorn() {
-      if (!audioCtx) return;
+    function playUiClick(freq = 560) {
+      ensureAudio(); if (!audioCtx) return;
       const now = audioCtx.currentTime;
-      [523.25, 659.25].forEach(freq => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.26);
-      });
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.055);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.075);
     }
 
-    function scheduleBarDrums() {
-      ensureAudio();
-      if (!audioCtx) return;
-      const fire = () => {
-        const map = MAPS[state.mapKey];
-        const stepSec = (60 / state.bpm) / 4;
-        const now = audioCtx.currentTime + 0.02;
-        for (let i = 0; i < 16; i++) {
-          const t = now + i * stepSec;
-          if (map.kick[i]) playKick(t);
-          if (map.snare[i]) playSnare(t);
-          if (map.hat[i]) playHat(t);
-        }
-      };
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().then(fire).catch(() => {});
+    function playCountdownBeep(isGo = false) {
+      ensureAudio(); if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.28 : 0.14));
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + (isGo ? 0.3 : 0.16));
+    }
+
+    function playCrowdSfx(tag, combo = 0, hypeLevel = 5) {
+      ensureAudio(); if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (hypeLevel >= 6) {
+        const comboBoost = Math.min(3, Math.max(0, combo - 1));
+        const power = (hypeLevel - 5) / 5;
+        const dur = (0.75 + power * 1.15) + comboBoost * 0.2;
+        const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const makeCheerLayer = (freqStart, freqEnd, q, peakGain) => {
+          const src = audioCtx.createBufferSource(); src.buffer = buf;
+          const filter = audioCtx.createBiquadFilter(); filter.type = "bandpass";
+          filter.frequency.setValueAtTime(freqStart, now);
+          filter.frequency.exponentialRampToValueAtTime(freqEnd, now + dur * 0.42);
+          filter.Q.value = q;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(peakGain, now + 0.12);
+          g.gain.setValueAtTime(peakGain * 0.85, now + dur * 0.42);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+          src.start(now);
+        };
+        const gainScale = (0.45 + power * 0.85) * (1 + comboBoost * 0.14);
+        const pitchScale = 0.94 + power * 0.16 + comboBoost * 0.05;
+        makeCheerLayer(480 * pitchScale, (620 + power * 220) * pitchScale, 2.0, 0.22 * gainScale);
+        makeCheerLayer(1080 * pitchScale, (1280 + power * 460) * pitchScale, 1.7, 0.16 * gainScale);
+        if (hypeLevel >= 9 || comboBoost >= 2) makeCheerLayer(2150 * pitchScale, 2900 * pitchScale, 1.15, 0.14 * gainScale);
+      } else if (hypeLevel <= 3) {
+        const dur = 0.75 + (3 - hypeLevel) * 0.18;
+        [148, 162, 134].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain(), filter = audioCtx.createBiquadFilter();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f, now + idx * 0.03);
+          osc.frequency.linearRampToValueAtTime(f * 0.76, now + dur);
+          filter.type = "lowpass"; filter.frequency.value = 380;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.055 + (3 - hypeLevel) * 0.018, now + 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+          osc.start(now + idx * 0.03); osc.stop(now + dur + 0.02);
+        });
       } else {
-        fire();
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(195, now + 0.24);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.28);
       }
     }
 
-    function speakLine(text, rateBoost = 1.0) {
+    function speakLine(text, rate = 1.15) {
       if (!("speechSynthesis" in window)) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ja-JP";
-      u.rate = Math.min(1.65, (state.bpm / 84) * 1.15 * rateBoost);
-      u.pitch = state.turn === "p1" ? 1.0 : 0.86;
-      u.volume = 0.9;
-      speechSynthesis.speak(u);
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP"; u.rate = rate; u.pitch = 1.0; u.volume = 0.85;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
 
-    // =========================================================================
-    // 6. ゲーム進行
-    // =========================================================================
-    function startBattle(overtime = false) {
-      clearAllTimers();
-      ensureAudio();
-      state.isOvertime = overtime;
-      state.running = true;
-      state.turn = "p1";
-      state.barIndex = 0;
-      state.activeRouteKey = null;
-      state.nextBarOverride = null;
-      state.p1Logs = [];
-      state.p2Logs = [];
-      state.p1Score = 0;
-      state.p2Score = 0;
+    function playDrumBar(barDurMs, mapObj) {
+      ensureAudio(); if (!audioCtx) return;
+      const now = audioCtx.currentTime + 0.02;
+      const stepSec = (barDurMs / 1000) / 16;
+      for (let i = 0; i < 16; i++) {
+        const t = now + i * stepSec;
+        if (mapObj.kick[i]) {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+          g.gain.setValueAtTime(0.55, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.19);
+        }
+        if (mapObj.snare[i]) {
+          const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.1), audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+          const src = audioCtx.createBufferSource(); src.buffer = buf;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.22, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          src.connect(g); g.connect(audioCtx.destination); src.start(t);
+        }
+        if (mapObj.hat[i]) {
+          const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.035), audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+          const src = audioCtx.createBufferSource(); src.buffer = buf;
+          const f = audioCtx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 6000;
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.08, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+          src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(t);
+        }
+      }
+    }
 
-      const map = MAPS[state.mapKey];
-      state.bpm = overtime ? Math.min(114, map.bpm + 12) : map.bpm;
-      state.beatMs = 60000 / state.bpm;
-      state.barMs = state.beatMs * 4;
+    function getAllChoicePool() {
+      const routeChoices = Object.values(BRANCH_ROUTES).flatMap(bars => bars.flatMap(b => b.choices || []));
+      const defaultChoices = DEFAULT_ROUTE_BARS.flatMap(b => b.choices || []);
+      return [...ALL_BAR1_CHOICES, ...P2_ANSWER_CHOICES, ...EXTRA_BAR_CHOICES, ...RHYME_FALLBACK_BANK, ...routeChoices, ...defaultChoices];
+    }
 
-      elBpmPill.textContent = state.bpm;
-      elTitle.classList.add("hidden");
-      elResult.classList.add("hidden");
-      document.getElementById("result-details").classList.add("hidden");
-      updateHintVisuals();
-      setCrowdMood("WARM");
+    function pickBalancedChoices(pool, usedSet, prevVowels = "") {
+      const prevText = state.prevWordObj ? state.prevWordObj.text : "";
+      const available = pool.filter(c => c && !usedSet.has(c.text) && c.text !== prevText);
+      const goodRoles = new Set(["HARD_RHYME", "PUNCHLINE"]);
+      const goods = shuffle(available.filter(c => goodRoles.has(c.role) || c.crowd_reaction === "SICK" || c.crowd_reaction === "OHHH"));
+      const bads = shuffle(available.filter(c => !goodRoles.has(c.role) && c.crowd_reaction !== "SICK" && c.crowd_reaction !== "OHHH"));
 
-      elPrevLine.textContent = overtime ? "延長戦！ガイドなし＆高速ビート！" : "ビートに乗って4小節かませ！";
-      elSpeakerPill.textContent = "START";
-      runBar();
+      const chosen = [];
+      const cleanPrevV = (prevVowels || "").replace(/-/g, "");
+      if (cleanPrevV) {
+        const isRhyme = (c, minMatch = 2) => {
+          const cv = (c.vowels || getVowels(c.reading || "")).replace(/-/g, "");
+          return countTailVowelMatch(cleanPrevV, cv).count >= minMatch;
+        };
+        let rhymePick = shuffle(available).find(c => isRhyme(c, 2));
+        if (!rhymePick) rhymePick = shuffle(getAllChoicePool()).find(c => c && !usedSet.has(c.text) && c.text !== prevText && isRhyme(c, 2));
+        if (!rhymePick) rhymePick = shuffle(getAllChoicePool()).find(c => c && c.text !== prevText && isRhyme(c, 2));
+        if (!rhymePick) rhymePick = shuffle(getAllChoicePool()).find(c => c && c.text !== prevText && isRhyme(c, 1));
+        if (rhymePick) chosen.push(rhymePick);
+      }
+      if (chosen.length === 0 && goods.length > 0) chosen.push(goods.shift());
+      const firstBad = bads.find(b => !chosen.some(x => x.text === b.text));
+      if (firstBad) chosen.push(firstBad);
+
+      const rest = shuffle([...goods, ...bads]).filter(c => !chosen.some(x => x.text === c.text));
+      while (chosen.length < 4 && rest.length > 0) {
+        const next = rest.shift();
+        const isGood = goodRoles.has(next.role) || next.crowd_reaction === "SICK" || next.crowd_reaction === "OHHH";
+        const goodCount = chosen.filter(c => goodRoles.has(c.role) || c.crowd_reaction === "SICK" || c.crowd_reaction === "OHHH").length;
+        const badCount = chosen.length - goodCount;
+        if (isGood && goodCount >= 3 && bads.length > 0) continue;
+        if (!isGood && badCount >= 3 && goods.length > 0) continue;
+        chosen.push(next);
+      }
+      if (chosen.length < 4) {
+        for (const item of shuffle(getAllChoicePool()).filter(c => c && !usedSet.has(c.text) && c.text !== prevText && !chosen.some(x => x.text === c.text))) {
+          if (chosen.length >= 4) break;
+          chosen.push(item);
+        }
+      }
+      if (chosen.length < 4) {
+        for (const item of pool) {
+          if (chosen.length >= 4) break;
+          if (item && item.text !== prevText && !chosen.some(x => x.text === item.text)) chosen.push(item);
+        }
+      }
+      return shuffle(chosen).slice(0, 4);
     }
 
     function prepareBarData() {
-      if (state.nextBarOverride) {
-        const custom = state.nextBarOverride;
-        state.nextBarOverride = null;
-        return {
-          setup_line: custom.setup_line,
-          choices: pickFourChoices(custom.choices)
-        };
-      }
+      const isSecond = state.turn !== state.firstPlayer;
+      const prevV = state.prevWordObj ? (state.prevWordObj.vowels || getVowels(state.prevWordObj.reading || "")) : "";
+      let setup = "", choices = [];
       if (state.barIndex === 0) {
-        return {
-          setup_line: "お前のスタイルはまるで",
-          choices: pickFourChoices(ALL_BAR1_CHOICES)
-        };
+        if (!isSecond) {
+          setup = BAR1_SETUPS[Math.floor(Math.random() * BAR1_SETUPS.length)];
+          choices = pickBalancedChoices(ALL_BAR1_CHOICES, state.usedWordsThisTurn, "");
+        } else {
+          const quote = state.p1LastWord ? `「${state.p1LastWord.text}」` : "その言葉";
+          const tpl = P2_ANSWER_SETUPS[Math.floor(Math.random() * P2_ANSWER_SETUPS.length)];
+          setup = tpl.replace("{W}", quote);
+          choices = pickBalancedChoices(P2_ANSWER_CHOICES, state.usedWordsThisTurn, prevV);
+        }
+      } else if (state.pendingNextBar) {
+        setup = state.pendingNextBar.setup_line;
+        choices = pickBalancedChoices(state.pendingNextBar.choices, state.usedWordsThisTurn, prevV);
+        state.pendingNextBar = null;
+      } else {
+        const route = state.currentRouteKey ? BRANCH_ROUTES[state.currentRouteKey] : null;
+        const barDef = (route && route[state.barIndex - 1]) ? route[state.barIndex - 1] : DEFAULT_ROUTE_BARS[Math.min(state.barIndex - 1, 2)];
+        const extraSetups = EXTRA_BAR_SETUPS[state.barIndex] || [];
+        if (Array.isArray(barDef.setup_lines) && barDef.setup_lines.length > 0) setup = barDef.setup_lines[Math.floor(Math.random() * barDef.setup_lines.length)];
+        else if (extraSetups.length > 0 && Math.random() < 0.15) setup = extraSetups[Math.floor(Math.random() * extraSetups.length)];
+        else setup = barDef.setup_line;
+        choices = pickBalancedChoices(barDef.choices, state.usedWordsThisTurn, prevV);
       }
-      const route = BRANCH_ROUTES[state.activeRouteKey] || BRANCH_ROUTES["冷蔵庫"];
-      const step = route[Math.min(state.barIndex - 1, route.length - 1)];
-      return {
-        setup_line: step.setup_line,
-        choices: pickFourChoices(step.choices)
+      choices.forEach(c => state.usedWordsThisTurn.add(c.text));
+      return { setup, choices };
+    }
+
+    function clearTimers() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.timers.forEach(t => clearTimeout(t));
+      state.timers = [];
+    }
+
+    function startBattle(overtime = false) {
+      ensureAudio(); clearTimers();
+      state.isOvertime = overtime;
+      if (overtime) {
+        state.round += 1;
+        state.firstPlayer = state.firstPlayer === "p1" ? "p2" : "p1";
+        state.hintOn = false;
+      } else {
+        state.round = 1;
+        state.firstPlayer = Math.random() < 0.5 ? "p1" : "p2";
+      }
+      state.p1Score = 0; state.p2Score = 0; state.p1Log = []; state.p2Log = [];
+      state.p1LastWord = null; state.lastNextHook = ""; state.pendingNextBar = null;
+      const baseBpm = MAPS[state.mapKey].bpm;
+      const activeBpm = overtime ? Math.min(118, baseBpm + 12) : baseBpm;
+      bpmPill.textContent = String(activeBpm);
+      updateHintVisuals();
+      titleScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      setCrowdMood("WARM", 5);
+      startTurn(state.firstPlayer, overtime, activeBpm);
+    }
+
+    function startTurn(player, isOTIntro, activeBpm) {
+      state.turn = player; state.barIndex = 0; state.currentRouteKey = null;
+      state.pendingNextBar = null; state.usedWordsThisTurn = new Set(); state.hypeCombo = 0;
+      state.prevWordObj = (player !== state.firstPlayer) ? state.p1LastWord : null;
+
+      const p1Name = "1P", p2Name = state.mode === "cpu" ? "CPU" : "2P";
+      const label = player === "p1" ? p1Name : p2Name;
+      const firstLabel = state.firstPlayer === "p1" ? p1Name : p2Name;
+      const secondLabel = state.firstPlayer === "p1" ? p2Name : p1Name;
+
+      turnBadge.textContent = `${label} TURN`;
+      turnBadge.className = player === "p1" ? "text-xs font-black tracking-wider text-sky-300" : "text-xs font-black tracking-wider text-rose-300";
+      barBadge.textContent = isOTIntro ? "OVERTIME" : "READY";
+      speakerPill.textContent = label;
+      prevLineEl.textContent = (player !== state.firstPlayer && state.p1LastWord) ? `前のバース: 「${state.p1LastWord.text}」` : "ビートに乗って4小節かませ！";
+      feedbackBadge.textContent = "";
+      chosenWordDisplay.textContent = "？？？";
+      choiceBtns.forEach(b => { b.disabled = true; b.querySelector(".choice-text").textContent = "-"; });
+
+      const steps = (player === state.firstPlayer)
+        ? (isOTIntro
+            ? [
+                { sub: "OVERTIME", main: "延長戦開始！", ms: 900, cls: "text-4xl text-rose-400" },
+                { sub: "FIRST TURN", main: `先攻 ${firstLabel}`, ms: 900, cls: "text-5xl text-amber-300" },
+                { sub: "SECOND TURN", main: `後攻 ${secondLabel}`, ms: 850, cls: "text-4xl text-sky-300" },
+                { sub: "READY...", main: "3", ms: 520, beep: false, cls: "text-8xl text-white" },
+                { sub: "READY...", main: "2", ms: 520, beep: false, cls: "text-8xl text-white" },
+                { sub: "READY...", main: "1", ms: 520, beep: false, cls: "text-8xl text-white" },
+                { sub: "DROP THE BEAT", main: "GO!", ms: 560, beep: true, cls: "text-8xl text-amber-400" }
+              ]
+            : [
+                { sub: "FIRST TURN", main: `先攻 ${firstLabel}`, ms: 900, cls: "text-5xl text-amber-300" },
+                { sub: "SECOND TURN", main: `後攻 ${secondLabel}`, ms: 850, cls: "text-4xl text-sky-300" },
+                { sub: "READY...", main: "3", ms: 520, beep: false, cls: "text-8xl text-white" },
+                { sub: "READY...", main: "2", ms: 520, beep: false, cls: "text-8xl text-white" },
+                { sub: "READY...", main: "1", ms: 520, beep: false, cls: "text-8xl text-white" },
+                { sub: "DROP THE BEAT", main: "GO!", ms: 560, beep: true, cls: "text-8xl text-amber-400" }
+              ])
+        : [
+            { sub: "NEXT TURN", main: `${label} TURN`, ms: 850, cls: "text-5xl text-rose-300" },
+            { sub: "READY...", main: "3", ms: 520, beep: false, cls: "text-8xl text-white" },
+            { sub: "READY...", main: "2", ms: 520, beep: false, cls: "text-8xl text-white" },
+            { sub: "READY...", main: "1", ms: 520, beep: false, cls: "text-8xl text-white" },
+            { sub: "DROP THE BEAT", main: "GO!", ms: 560, beep: true, cls: "text-8xl text-amber-400" }
+          ];
+
+      if (countdownOverlay) countdownOverlay.classList.remove("hidden");
+      const showStep = (step) => {
+        if (countdownSub) countdownSub.textContent = step.sub;
+        if (countdownMain) {
+          countdownMain.textContent = step.main;
+          countdownMain.className = `font-display font-black drop-shadow-[0_6px_28px_rgba(251,191,36,0.45)] leading-tight cutin-pop ${step.cls}`;
+          void countdownMain.offsetWidth;
+        }
+        if (step.beep === false) playCountdownBeep(false);
+        else if (step.beep === true) playCountdownBeep(true);
       };
-    }
-
-    function renderBarUI(barData, isRemoteWait) {
-      const turnText = state.vsMode === "online"
-        ? (state.turn === state.myRole ? "YOUR TURN" : "OPPONENT TURN")
-        : (state.turn === "p1" ? "1P TURN" : (state.vsMode === "cpu" ? "CPU TURN" : "2P TURN"));
-      elTurnBadge.textContent = turnText;
-      elTurnBadge.className = state.turn === "p1" ? "text-xs font-black tracking-wider text-sky-300" : "text-xs font-black tracking-wider text-rose-300";
-      elBarBadge.textContent = `BAR ${state.barIndex + 1} / 4`;
-
-      elSetupLine.textContent = barData.setup_line;
-      elChosenWord.textContent = "？？？";
-      elChosenWord.className = "mt-2 inline-flex items-center justify-center min-w-[140px] min-h-[42px] px-4 py-1.5 rounded-xl border-2 border-dashed border-amber-400/60 bg-amber-400/10 text-amber-300 text-xl font-black tracking-wide";
-      elFeedback.textContent = "";
-
-      choiceBtns.forEach((btn, i) => {
-        const c = barData.choices[i];
-        btn.querySelector(".choice-text").textContent = c ? c.text : "-";
-        btn.disabled = isRemoteWait || !c;
-        btn.className = "choice-btn rounded-2xl p-3 bg-slate-900/90 border border-white/15 text-left";
+      let delay = 0;
+      steps.forEach((step, idx) => {
+        if (idx === 0) showStep(step);
+        else state.timers.push(setTimeout(() => showStep(step), delay));
+        delay += step.ms;
       });
+      state.timers.push(setTimeout(() => {
+        if (countdownOverlay) countdownOverlay.classList.add("hidden");
+        runBar(activeBpm);
+      }, delay));
     }
 
-    function animateProgress() {
-      if (!state.running) return;
-      const elapsed = performance.now() - state.barStartTime;
-      const pct = Math.max(0, Math.min(100, (elapsed / state.barMs) * 100));
-      elProgress.style.width = `${pct}%`;
-      if (elapsed < state.barMs) {
-        rafId = requestAnimationFrame(animateProgress);
+    function runBar(activeBpm) {
+      state.inBattle = true; state.canChoose = true;
+      barBadge.textContent = `BAR ${state.barIndex + 1} / 4`;
+      const { setup, choices } = prepareBarData();
+      state.currentSetup = setup; state.currentChoices = choices;
+      setupLineEl.textContent = setup;
+      chosenWordDisplay.textContent = "？？？";
+      feedbackBadge.textContent = "";
+
+      const isCpu = (state.mode === "cpu" && state.turn === "p2");
+      if (state.hintOn && state.prevWordObj) {
+        prevLineEl.innerHTML = `${state.prevWordObj.setup || ""} <span class="rhyme-hint">${state.prevWordObj.text}</span> <span class="text-[11px] text-amber-300 font-bold">[${state.prevWordObj.vowels || getVowels(state.prevWordObj.reading || "")}]</span>`;
       }
-    }
 
-    function runBar() {
-      if (!state.running) return;
-      const isCpuTurn = state.turn === "p2" && state.vsMode === "cpu";
-      const isOpponentOnline = state.vsMode === "online" && state.turn !== state.myRole;
-      state.answeredThisBar = false;
-      state.currentBarData = prepareBarData();
-      state.currentChoices = state.currentBarData.choices;
+      state.barDurationMs = (60 / activeBpm) * 4 * 1000;
       state.barStartTime = performance.now();
+      playDrumBar(state.barDurationMs, MAPS[state.mapKey]);
 
-      renderBarUI(state.currentBarData, isCpuTurn || isOpponentOnline);
-      scheduleBarDrums();
-      speakLine(state.currentBarData.setup_line, 1.0);
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(animateProgress);
+      const targetSpeakSec = Math.max(0.8, (state.barDurationMs * 0.72) / 1000);
+      const estNormalSec = Math.max(0.7, setup.length * 0.145);
+      speakLine(setup, Math.min(2.1, Math.max(1.1, estNormalSec / targetSpeakSec)));
 
-      // オンライン対戦で自分のターンの場合、ルームへ現在の小節情報を同期
-      if (state.vsMode === "online" && state.turn === state.myRole && db && currentUser && state.roomCode) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
-        updateDoc(ref, {
-          turn: state.turn,
-          barIndex: state.barIndex,
-          lastEvent: { type: "bar_start", setup: state.currentBarData.setup_line, choices: state.currentChoices.map(c => c.text), ts: Date.now() }
-        }).catch(() => {});
-      }
-
-      // CPUの自動選択（4拍目 DROP 付近）
-      if (isCpuTurn) {
-        addTimer(() => {
-          if (!state.running || state.answeredThisBar) return;
-          const sorted = state.currentChoices.slice().sort((a, b) => b.score - a.score);
-          const pick = Math.random() < 0.72 ? sorted[0] : (sorted[1] || sorted[0]);
-          const idx = state.currentChoices.indexOf(pick);
-          handleChoice(idx >= 0 ? idx : 0, true);
-        }, state.beatMs * 3.0);
-      }
-
-      // 4拍目の猶予終了後、未回答なら MISS
-      addTimer(() => {
-        if (!state.running) return;
-        if (!state.answeredThisBar && !isOpponentOnline) {
-          registerNoAnswer();
-        }
-      }, state.barMs - 110);
-
-      // 次の小節へ（4拍目がしっかり終わってから進む）
-      addTimer(() => {
-        if (!state.running) return;
-        nextBarOrTurn();
-      }, state.barMs + 140);
-    }
-
-    function judgeTiming(ratio) {
-      // DROP = 0.75 (4拍目)
-      const diff = Math.abs(ratio - 0.75);
-      if (diff <= 0.085) return { label: "JUST!", mult: 1.15 };
-      if (diff <= 0.16) return { label: "GOOD", mult: 0.85 };
-      if (diff <= 0.27) return { label: ratio < 0.75 ? "EARLY" : "LATE", mult: 0.55 };
-      return { label: "OFF BEAT", mult: 0.3 };
-    }
-
-    function handleChoice(idx, isCpu = false) {
-      if (!state.running || state.answeredThisBar) return;
-      const choice = state.currentChoices[idx];
-      if (!choice) return;
-
-      state.answeredThisBar = true;
-      const ratio = (performance.now() - state.barStartTime) / state.barMs;
-      const timing = isCpu ? { label: "GOOD", mult: 0.92 } : judgeTiming(ratio);
-      const pts = Math.round(choice.score * timing.mult);
-
-      if (state.barIndex === 0 && choice.routeKey) {
-        state.activeRouteKey = choice.routeKey;
-      }
-      if (choice.nextBar) {
-        state.nextBarOverride = choice.nextBar;
-      }
-
-      // UI更新（選択後はシンプルに見せる）
-      choiceBtns.forEach((btn, i) => {
-        btn.disabled = true;
-        if (i === idx) {
-          btn.className = "choice-btn rounded-2xl p-3 bg-amber-400/20 border-2 border-amber-400 text-left";
-        }
+      choiceBtns.forEach((btn, idx) => {
+        const item = choices[idx];
+        btn.querySelector(".choice-text").textContent = item ? item.text : "-";
+        btn.disabled = isCpu || !item;
+        btn.onclick = () => { playUiClick(680); handleChoice(item, activeBpm); };
       });
 
-      elChosenWord.textContent = choice.text;
-      elChosenWord.className = "mt-2 inline-flex items-center justify-center min-w-[140px] min-h-[42px] px-4 py-1.5 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-white text-xl font-black tracking-wide beat-pulse";
-      elFeedback.textContent = timing.label;
-
-      setCrowdMood(choice.crowdTag);
-      if (choice.crowdTag === "SICK" && !isCpu) playAirhorn();
-      speakLine(choice.text, 1.05);
-
-      const entry = {
-        bar: state.barIndex + 1,
-        setup: state.currentBarData.setup_line,
-        word: choice.text,
-        timing: timing.label,
-        baseScore: choice.score,
-        pts,
-        note: choice.note || ""
-      };
-      if (state.turn === "p1") {
-        state.p1Logs.push(entry);
-        state.p1Score += pts;
-      } else {
-        state.p2Logs.push(entry);
-        state.p2Score += pts;
+      if (isCpu) {
+        const delay = state.barDurationMs * (0.72 + (Math.random() * 0.08 - 0.04));
+        state.timers.push(setTimeout(() => {
+          if (!state.canChoose) return;
+          handleChoice(choices[Math.floor(Math.random() * choices.length)], activeBpm);
+        }, delay));
       }
 
-      // オンライン対戦で自分のターンの場合、選択結果を相手へ送信
-      if (state.vsMode === "online" && state.turn === state.myRole && db && currentUser && state.roomCode) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
-        updateDoc(ref, {
-          p1Score: state.p1Score,
-          p2Score: state.p2Score,
-          lastEvent: { type: "choice", entry, crowdTag: choice.crowdTag, ts: Date.now() }
-        }).catch(() => {});
+      function anim(now) {
+        if (!state.inBattle) return;
+        const p = Math.min(1, (now - state.barStartTime) / state.barDurationMs);
+        beatProgressEl.style.width = `${p * 100}%`;
+        if (p < 1) state.rafId = requestAnimationFrame(anim);
+        else if (state.canChoose) handleChoice(null, activeBpm);
       }
+      state.rafId = requestAnimationFrame(anim);
     }
 
-    function registerNoAnswer() {
-      state.answeredThisBar = true;
-      elChosenWord.textContent = "NO ANSWER";
-      elFeedback.textContent = "MISS";
-      setCrowdMood("BOOO");
-      choiceBtns.forEach(btn => { btn.disabled = true; });
-      const entry = {
-        bar: state.barIndex + 1,
-        setup: state.currentBarData.setup_line,
-        word: "（無言）",
-        timing: "MISS",
-        baseScore: 0,
-        pts: 0,
-        note: "× 4拍目のDROPに間に合いませんでした"
-      };
-      if (state.turn === "p1") state.p1Logs.push(entry);
-      else state.p2Logs.push(entry);
-    }
+    function handleChoice(choice, activeBpm) {
+      if (!state.canChoose) return;
+      state.canChoose = false; state.inBattle = false;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      choiceBtns.forEach(b => b.disabled = true);
 
-    function nextBarOrTurn() {
-      if (state.currentBarData) {
-        const logs = state.turn === "p1" ? state.p1Logs : state.p2Logs;
-        const last = logs[logs.length - 1];
-        if (last) {
-          elPrevLine.textContent = `${last.setup} 「${last.word}」`;
-          elSpeakerPill.textContent = state.turn === "p1" ? "1P" : (state.vsMode === "cpu" ? "CPU" : "2P");
+      const ratio = state.barDurationMs > 0 ? (performance.now() - state.barStartTime) / state.barDurationMs : 1;
+      let timing = "MISS", mult = 0;
+      if (choice) {
+        const diff = Math.abs(ratio - 0.75);
+        if (diff <= 0.085) { timing = "JUST!"; mult = 1.15; }
+        else if (diff <= 0.16) { timing = "GOOD"; mult = 0.85; }
+        else if (diff <= 0.27) { timing = ratio < 0.75 ? "EARLY" : "LATE"; mult = 0.55; }
+        else { timing = "OFF BEAT"; mult = 0.30; }
+      }
+
+      let score = 0, crowdTag = "BOOO", hypeLevel = 1, note = "入力なし（無言）", word = "（無言）";
+      if (choice) {
+        word = choice.text; chosenWordDisplay.textContent = choice.text;
+        speakLine(choice.text, activeBpm >= 100 ? 1.3 : 1.15);
+
+        const prevV = state.prevWordObj ? (state.prevWordObj.vowels || getVowels(state.prevWordObj.reading || "")).replace(/-/g, "") : "";
+        const curV = (choice.vowels || getVowels(choice.reading || "")).replace(/-/g, "");
+        const match = (prevV && curV) ? countTailVowelMatch(prevV, curV) : { count: 0, matched: "" };
+
+        const r = choice.rhyme_score ?? 50, p = choice.punch_score ?? 50, c = choice.context_fit ?? 50;
+        const isFirstBarP1 = (state.barIndex === 0 && state.turn === state.firstPlayer);
+        let rhymeBonus = 0;
+        if (!isFirstBarP1) {
+          if (match.count >= 4) rhymeBonus = 40;
+          else if (match.count === 3) rhymeBonus = 30;
+          else if (match.count === 2) rhymeBonus = 15;
+          else if (match.count === 1) rhymeBonus = 5;
         }
-      }
-      if (state.barIndex < 3) {
-        state.barIndex++;
-        runBar();
-      } else if (state.turn === "p1") {
-        state.turn = "p2";
-        state.barIndex = 0;
-        state.activeRouteKey = null;
-        state.nextBarOverride = null;
-        runBar();
+        const meaningScore = (p * 0.6) + (c * 0.4);
+        const raw = isFirstBarP1 ? Math.round((r * 0.2) + (meaningScore * 0.8)) : Math.min(100, Math.round(rhymeBonus + (meaningScore * 0.6)));
+        score = Math.round(raw * mult);
+
+        if (isFirstBarP1) {
+          hypeLevel = (timing === "OFF BEAT" || timing === "MISS" || raw < 35) ? 4 : 5;
+          crowdTag = "WARM";
+        } else {
+          if (raw >= 92) hypeLevel = 10;
+          else if (raw >= 85) hypeLevel = 9;
+          else if (raw >= 75) hypeLevel = 8;
+          else if (raw >= 65) hypeLevel = 7;
+          else if (raw >= 52 || match.count === 2) hypeLevel = 6;
+          else if (raw >= 42) hypeLevel = 5;
+          else if (raw >= 32) hypeLevel = 4;
+          else if (raw >= 22) hypeLevel = 3;
+          else if (raw >= 12) hypeLevel = 2;
+          else hypeLevel = 1;
+          if (timing === "OFF BEAT" || timing === "MISS") hypeLevel = Math.min(hypeLevel, 4);
+          if (hypeLevel >= 9) crowdTag = "SICK";
+          else if (hypeLevel >= 7) crowdTag = "OHHH";
+          else if (hypeLevel === 6) crowdTag = "MILD";
+          else if (hypeLevel >= 4) crowdTag = "HMM";
+          else crowdTag = "BOOO";
+        }
+
+        if (isFirstBarP1) note = choice.note || "掴みOK！";
+        else if (match.count >= 3) note = `${choice.note || "ガチ韻！"} [母音一致: ${match.matched.split("").join("-")}]`;
+        else if (match.count === 2) note = `${choice.note || "語尾で踏めてる！"} [母音一致: ${match.matched.split("").join("-")}]`;
+        else note = (choice.role === "PUNCHLINE" && meaningScore >= 70) ? `韻は踏めていないが、${choice.note || "意味で刺した！"}` : `韻は踏めていない（${choice.note || "文脈も少し弱い"}）`;
+
+        if (choice.nextBar) state.pendingNextBar = choice.nextBar;
+        if (choice.next_hook) state.lastNextHook = choice.next_hook;
+        if (state.barIndex === 0 && choice.routeKey) state.currentRouteKey = choice.routeKey;
+        state.prevWordObj = { ...choice, setup: state.currentSetup };
+        if (state.turn === state.firstPlayer) state.p1LastWord = { ...choice, setup: state.currentSetup };
       } else {
-        showResult();
+        chosenWordDisplay.textContent = "MISS...";
       }
+
+      feedbackBadge.textContent = `${timing}`;
+      if (hypeLevel >= 7) state.hypeCombo += 1;
+      else if (hypeLevel <= 4) state.hypeCombo = 0;
+      setCrowdMood(crowdTag, hypeLevel);
+      if (crowdTag !== "WARM") playCrowdSfx(crowdTag, state.hypeCombo, hypeLevel);
+      prevLineEl.textContent = `${state.currentSetup} 「${word}」`;
+
+      const logItem = { bar: state.barIndex + 1, setup: state.currentSetup, word, timing, score, hypeLevel, note };
+      if (state.turn === "p1") { state.p1Score += score; state.p1Log.push(logItem); }
+      else { state.p2Score += score; state.p2Log.push(logItem); }
+
+      state.timers.push(setTimeout(() => {
+        if (state.barIndex < 3) { state.barIndex++; runBar(activeBpm); }
+        else if (state.turn === state.firstPlayer) startTurn(state.firstPlayer === "p1" ? "p2" : "p1", false, activeBpm);
+        else showResult();
+      }, 900));
     }
 
     function showResult() {
-      state.running = false;
-      clearAllTimers();
-      elResult.classList.remove("hidden");
+      clearTimers();
+      resultScreen.classList.remove("hidden");
+      const p2Name = state.mode === "cpu" ? "CPU" : "2P";
+      document.getElementById("result-p2-label").textContent = p2Name;
+      document.getElementById("result-p1-score").textContent = String(state.p1Score);
+      document.getElementById("result-p2-score").textContent = String(state.p2Score);
 
-      const p2Label = state.vsMode === "cpu" ? "CPU" : "2P";
-      document.getElementById("result-p2-label").textContent = p2Label;
-      document.getElementById("result-p1-score").textContent = state.p1Score;
-      document.getElementById("result-p2-score").textContent = state.p2Score;
+      const winnerEl = document.getElementById("result-winner");
+      const otBtn = document.getElementById("btn-overtime");
+      const diff = Math.abs(state.p1Score - state.p2Score);
+      if (diff <= 55) { winnerEl.textContent = "DRAW! (延長戦)"; otBtn.classList.remove("hidden"); }
+      else if (state.p1Score > state.p2Score) { winnerEl.textContent = "1P WIN!"; otBtn.classList.add("hidden"); }
+      else { winnerEl.textContent = `${p2Name} WIN!`; otBtn.classList.add("hidden"); }
 
-      const diff = state.p1Score - state.p2Score;
-      const elWinner = document.getElementById("result-winner");
-      const elOtBtn = document.getElementById("btn-overtime");
-      if (Math.abs(diff) <= 55) {
-        elWinner.textContent = "DRAW!";
-        elOtBtn.classList.remove("hidden");
-      } else if (diff > 0) {
-        elWinner.textContent = "1P WIN!";
-        elOtBtn.classList.add("hidden");
-      } else {
-        elWinner.textContent = `${p2Label} WIN!`;
-        elOtBtn.classList.add("hidden");
-      }
-
-      const detailsBox = document.getElementById("result-details");
-      const renderLogs = (title, logs, color) => `
-        <div class="space-y-2">
-          <div class="text-xs font-black ${color}">${title} のバース講評</div>
+      const render = (title, logs, color) => `
+        <div class="space-y-1.5">
+          <div class="text-xs font-black ${color}">${title}</div>
           ${logs.map(l => `
             <div class="rounded-xl bg-slate-900 border border-white/10 p-2.5 text-xs">
-              <div class="flex justify-between font-bold text-white mb-1">
+              <div class="flex justify-between font-bold text-white">
                 <span>BAR ${l.bar}: ${l.setup} <span class="text-amber-300">「${l.word}」</span></span>
-                <span>${l.pts}pt</span>
+                <span class="text-sky-300 ml-2">${l.score}pt</span>
               </div>
-              <div class="text-[11px] text-slate-300">タイミング: <span class="font-bold text-white">${l.timing}</span> / ${l.note}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${l.timing} / ${l.note}</div>
             </div>
           `).join("")}
         </div>
       `;
-      detailsBox.innerHTML = renderLogs("1P", state.p1Logs, "text-sky-300") + renderLogs(p2Label, state.p2Logs, "text-rose-300");
+      const p1Block = render(`1P（${state.firstPlayer === "p1" ? "先攻" : "後攻"}）のバース講評`, state.p1Log, "text-sky-300");
+      const p2Block = render(`${p2Name}（${state.firstPlayer === "p2" ? "先攻" : "後攻"}）のバース講評`, state.p2Log, "text-rose-300");
+      document.getElementById("result-details").innerHTML = state.firstPlayer === "p1" ? (p1Block + p2Block) : (p2Block + p1Block);
     }
 
-    // =========================================================================
-    // 7. イベントリスナー
-    // =========================================================================
+    // イベント登録
     document.querySelectorAll(".map-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        playUiClick(520);
         state.mapKey = btn.dataset.map;
-        elFrame.className = MAPS[state.mapKey].css;
+        appFrame.className = MAPS[state.mapKey].css;
         document.querySelectorAll(".map-btn").forEach(b => {
-          const active = b.dataset.map === state.mapKey;
-          b.className = active
-            ? "map-btn rounded-xl py-2.5 px-1 border-2 border-amber-400 bg-amber-400/15 text-white text-center"
-            : "map-btn rounded-xl py-2.5 px-1 border border-slate-700 bg-slate-900/70 text-slate-300 text-center";
+          b.className = "map-btn rounded-xl py-2.5 px-1 border border-slate-700 bg-slate-900/70 text-slate-300 text-center";
         });
+        btn.className = "map-btn rounded-xl py-2.5 px-1 border-2 border-amber-400 bg-amber-400/15 text-white text-center";
       });
     });
 
-    const setModeUI = (mode) => {
-      state.vsMode = mode;
-      const styles = {
-        cpu: "rounded-xl py-2 text-[11px] font-bold border-2 border-sky-400 bg-sky-400/15 text-sky-200",
-        pvp: "rounded-xl py-2 text-[11px] font-bold border-2 border-rose-400 bg-rose-400/15 text-rose-200",
-        online: "rounded-xl py-2 text-[11px] font-bold border-2 border-purple-400 bg-purple-400/15 text-purple-200",
-        off: "rounded-xl py-2 text-[11px] font-bold border border-slate-700 bg-slate-900/70 text-slate-400"
-      };
-      document.getElementById("mode-cpu").className = mode === "cpu" ? styles.cpu : styles.off;
-      document.getElementById("mode-pvp").className = mode === "pvp" ? styles.pvp : styles.off;
-      document.getElementById("mode-online").className = mode === "online" ? styles.online : styles.off;
-      document.getElementById("room-panel").classList.toggle("hidden", mode !== "online");
-    };
-
+    const roomPanel = document.getElementById("room-panel");
+    function setModeUI(mode) {
+      playUiClick(600);
+      state.mode = mode;
+      roomPanel.classList.toggle("hidden", mode !== "online");
+      ["cpu", "pvp", "online"].forEach(m => {
+        const el = document.getElementById(`mode-${m}`);
+        el.className = (m === mode)
+          ? "rounded-xl py-2 text-[11px] font-bold border-2 border-sky-400 bg-sky-400/15 text-sky-200"
+          : "rounded-xl py-2 text-[11px] font-bold border border-slate-700 bg-slate-900/70 text-slate-400";
+      });
+    }
     document.getElementById("mode-cpu").addEventListener("click", () => setModeUI("cpu"));
     document.getElementById("mode-pvp").addEventListener("click", () => setModeUI("pvp"));
     document.getElementById("mode-online").addEventListener("click", () => setModeUI("online"));
 
-    // ルーム作成・参加ロジック
-    const elRoomStatus = document.getElementById("room-status");
-    const elRoomJoinBox = document.getElementById("room-join-box");
-
-    function listenRoom(code) {
-      if (roomUnsub) roomUnsub();
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-      roomUnsub = onSnapshot(ref, (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-        if (state.myRole === "p1" && data.p2Id && !state.running && elTitle.classList.contains("hidden") === false) {
-          elRoomStatus.textContent = `相手が合流！バトル開始！`;
-          startBattle(false);
-        }
-        if (state.running && state.vsMode === "online" && data.lastEvent) {
-          const ev = data.lastEvent;
-          if (ev.type === "choice" && state.turn !== state.myRole && !state.answeredThisBar) {
-            state.answeredThisBar = true;
-            elChosenWord.textContent = ev.entry.word;
-            elFeedback.textContent = ev.entry.timing;
-            setCrowdMood(ev.crowdTag || "OHHH");
-            speakLine(ev.entry.word, 1.05);
-            if (state.turn === "p1") { state.p1Logs.push(ev.entry); state.p1Score = data.p1Score || state.p1Score; }
-            else { state.p2Logs.push(ev.entry); state.p2Score = data.p2Score || state.p2Score; }
-          }
-        }
-      }, (err) => console.error("Room snapshot error:", err));
-    }
-
-    document.getElementById("btn-create-room").addEventListener("click", async () => {
-      elRoomStatus.textContent = "部屋を作成中...";
-      const user = await initOnline();
-      if (!user) { elRoomStatus.textContent = "通信エラー：オンライン接続できません"; return; }
-      const code = generateRoomCode();
-      state.roomCode = code;
-      state.myRole = "p1";
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-      await setDoc(ref, {
-        code, p1Id: user.uid, p2Id: null, mapKey: state.mapKey, status: "waiting",
-        p1Score: 0, p2Score: 0, turn: "p1", barIndex: 0, createdAt: Date.now()
-      });
-      elRoomJoinBox.classList.add("hidden");
-      elRoomStatus.innerHTML = `コード: <span class="text-amber-300 font-display text-base tracking-widest">${code}</span> （相手の参加待ち...）`;
-      listenRoom(code);
-    });
-
-    document.getElementById("btn-join-room-toggle").addEventListener("click", () => {
-      elRoomJoinBox.classList.toggle("hidden");
-    });
-
-    document.getElementById("btn-join-room").addEventListener("click", async () => {
-      const code = document.getElementById("input-room-code").value.trim().toUpperCase();
-      if (code.length !== 4) { elRoomStatus.textContent = "4桁のコードを入力してください"; return; }
-      elRoomStatus.textContent = "部屋に参加中...";
-      const user = await initOnline();
-      if (!user) { elRoomStatus.textContent = "通信エラー：オンライン接続できません"; return; }
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) { elRoomStatus.textContent = "そのコードの部屋が見つかりません"; return; }
-      const data = snap.data();
-      state.roomCode = code;
-      state.myRole = "p2";
-      if (data.mapKey && MAPS[data.mapKey]) {
-        state.mapKey = data.mapKey;
-        elFrame.className = MAPS[state.mapKey].css;
-      }
-      await updateDoc(ref, { p2Id: user.uid, status: "playing" });
-      listenRoom(code);
-      elRoomStatus.textContent = `ルーム ${code} に合流！開始！`;
-      startBattle(false);
-    });
-
     document.getElementById("btn-toggle-hint").addEventListener("click", () => {
+      playUiClick(580);
       state.hintOn = !state.hintOn;
-      document.getElementById("hint-status-label").textContent = state.hintOn ? "ON（おすすめ）" : "OFF（耳と感覚だけ）";
+      updateHintVisuals();
     });
 
-    document.getElementById("btn-start").addEventListener("click", () => startBattle(false));
-    document.getElementById("btn-start-ot").addEventListener("click", () => startBattle(true));
-    document.getElementById("btn-overtime").addEventListener("click", () => startBattle(true));
-    document.getElementById("btn-rematch").addEventListener("click", () => startBattle(false));
+    document.getElementById("btn-start").addEventListener("click", () => { playUiClick(760); startBattle(false); });
+    document.getElementById("btn-start-ot").addEventListener("click", () => { playUiClick(820); startBattle(true); });
+    document.getElementById("btn-overtime").addEventListener("click", () => { playUiClick(820); startBattle(true); });
+    document.getElementById("btn-rematch").addEventListener("click", () => { playUiClick(760); startBattle(false); });
 
-    const goTitle = () => {
-      state.running = false;
-      clearAllTimers();
-      elResult.classList.add("hidden");
-      elTitle.classList.remove("hidden");
-    };
-    document.getElementById("btn-back-title").addEventListener("click", goTitle);
-    document.getElementById("btn-result-title").addEventListener("click", goTitle);
-
+    document.getElementById("btn-back-title").addEventListener("click", () => {
+      playUiClick(440); clearTimers();
+      titleScreen.classList.remove("hidden");
+      resultScreen.classList.add("hidden");
+    });
+    document.getElementById("btn-result-title").addEventListener("click", () => {
+      playUiClick(440); clearTimers();
+      resultScreen.classList.add("hidden");
+      titleScreen.classList.remove("hidden");
+    });
     document.getElementById("btn-toggle-details").addEventListener("click", () => {
-      const box = document.getElementById("result-details");
-      const open = box.classList.toggle("hidden");
-      document.getElementById("btn-toggle-details").textContent = open ? "詳細・講評を見る ▼" : "詳細・講評を閉じる ▲";
+      playUiClick(540);
+      document.getElementById("result-details").classList.toggle("hidden");
     });
 
-    choiceBtns.forEach(btn => {
-      btn.addEventListener("click", () => handleChoice(Number(btn.dataset.idx), false));
-    });
-
-    window.addEventListener("keydown", e => {
-      if (!state.running) return;
+    window.addEventListener("keydown", (e) => {
       const map = { q: 0, w: 1, a: 2, s: 3 };
       const idx = map[e.key.toLowerCase()];
-      if (idx !== undefined) handleChoice(idx, false);
+      if (idx !== undefined && state.canChoose && !choiceBtns[idx].disabled) choiceBtns[idx].click();
     });
 
     initCrowd();
